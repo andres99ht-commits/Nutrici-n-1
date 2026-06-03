@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preguntas de Nutrición — Clasificadas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2336;
+    --border: #2a3050;
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --text: #e8ecf4;
+    --muted: #8892aa;
+    --correct: #3ecf8e;
+    --tag-bg: #1a2240;
+    --hover: #232a42;
+    --radius: 12px;
+    --sidebar-w: 290px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #sidebar-header {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  #sidebar-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    color: var(--accent);
+    letter-spacing: .01em;
+    margin-bottom: 10px;
+  }
+
+  #search-box {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .82rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  #search-box:focus { border-color: var(--accent); }
+
+  #search-results-count {
+    font-size: .75rem;
+    color: var(--muted);
+    margin-top: 5px;
+    min-height: 16px;
+  }
+
+  #sidebar nav {
+    padding: 8px 0 20px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 18px;
+    cursor: pointer;
+    font-size: .8rem;
+    color: var(--muted);
+    transition: background .15s, color .15s;
+    gap: 8px;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: var(--hover);
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item .topic-name { flex: 1; line-height: 1.3; }
+
+  .nav-badge {
+    background: var(--tag-bg);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: .72rem;
+    font-weight: 600;
+    min-width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN ─────────────────────────────────── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 0 0 80px;
+    max-width: 960px;
+  }
+
+  #topbar {
+    padding: 22px 40px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  #topbar h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--text);
+    flex: 1;
+    min-width: 180px;
+  }
+
+  #topbar h1 span { color: var(--accent); }
+
+  .btn {
+    padding: 7px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: .8rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    font-weight: 500;
+  }
+
+  .btn:hover { background: var(--hover); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: #3a7de0; }
+
+  #btn-top {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(79,142,247,.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+
+  #btn-top.visible { opacity: 1; pointer-events: all; }
+
+  /* ── CONTENT ─────────────────────────────── */
+  #content { padding: 28px 40px 0; }
+
+  /* ── INDEX CARD ──────────────────────────── */
+  #index-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+    margin-bottom: 32px;
+  }
+
+  #index-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+
+  .index-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .index-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--muted);
+    font-size: .8rem;
+    transition: all .15s;
+  }
+
+  .index-link:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background: var(--hover);
+  }
+
+  .index-link .idx-num {
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--accent2);
+    width: 22px;
+    flex-shrink: 0;
+  }
+
+  .index-link .idx-count {
+    margin-left: auto;
+    font-size: .72rem;
+    background: var(--tag-bg);
+    color: var(--accent);
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ── TOPIC SECTION ───────────────────────── */
+  .topic-section {
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .topic-section:hover { border-color: #3a4566; }
+
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 22px;
+    cursor: pointer;
+    background: var(--surface);
+    user-select: none;
+    transition: background .15s;
+  }
+
+  .topic-header:hover { background: var(--hover); }
+
+  .topic-num {
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--accent2);
+    min-width: 26px;
+  }
+
+  .topic-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .topic-count {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 20px;
+    padding: 2px 12px;
+    font-size: .75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .topic-toggle {
+    color: var(--muted);
+    font-size: .85rem;
+    width: 20px;
+    text-align: center;
+    transition: transform .25s;
+    flex-shrink: 0;
+  }
+
+  .topic-section.open .topic-toggle { transform: rotate(180deg); }
+
+  .topic-body {
+    display: none;
+    padding: 0 22px 18px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .topic-section.open .topic-body { display: block; }
+
+  /* ── QUESTION ────────────────────────────── */
+  .question {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .question:last-child { border-bottom: none; }
+
+  .question.hidden-q { display: none; }
+
+  .q-head {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .q-num {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 28px;
+    padding-top: 2px;
+  }
+
+  .q-text {
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .q-text mark {
+    background: rgba(79,142,247,.28);
+    color: var(--accent);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .q-options {
+    margin-left: 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .q-option {
+    font-size: .82rem;
+    color: var(--muted);
+    padding: 4px 0;
+    line-height: 1.45;
+  }
+
+  .q-option mark {
+    background: rgba(79,142,247,.28);
+    color: var(--accent);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .q-option.correct {
+    color: var(--correct);
+    font-weight: 500;
+  }
+
+  .duplicate-tag {
+    display: inline-block;
+    font-size: .65rem;
+    background: rgba(124,92,191,.2);
+    color: var(--accent2);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 8px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  /* ── NO RESULTS ──────────────────────────── */
+  #no-results {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  /* ── SCROLLBAR ───────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a4566; }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); transition: transform .3s; }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #content { padding: 16px; }
+    #topbar { padding: 14px 16px; }
+    .index-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div id="sidebar-header">
+    <h2>📋 Temas de Nutrición</h2>
+    <input type="text" id="search-box" placeholder="Buscar en preguntas…" oninput="doSearch(this.value)">
+    <div id="search-results-count"></div>
+  </div>
+  <nav id="sidebar-nav">
+    <!-- populated by JS -->
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h1>Preguntas de Nutrición <span>Clasificadas</span></h1>
+    <button class="btn" onclick="expandAll()">Expandir todo</button>
+    <button class="btn" onclick="collapseAll()">Contraer todo</button>
+  </div>
+
+  <div id="content">
+    <div id="index-card">
+      <h2>Índice de Temas</h2>
+      <div class="index-grid" id="index-grid"><!-- populated by JS --></div>
+    </div>
+
+    <div id="sections-container"><!-- populated by JS --></div>
+    <div id="no-results">🔍 No se encontraron preguntas que coincidan con la búsqueda.</div>
+  </div>
+</div>
+
+<button id="btn-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA — All unique questions classified by topic
+// ═══════════════════════════════════════════════════════════════
+const TOPICS = [
+  {
+    id: "t01", num: "01", title: "NUTRICIÓN",
+    questions: [
+      {
+        q: "La alimentación normal debe cumplir con las Leyes de la Alimentación de Escudero. Ellas son:",
+        opts: ["La ley de la individualidad, la calidad, la composición química y la distribución.",
+               "La ley de la armonía, adecuación, la composición química y la distribución.",
+               "La ley de la cantidad, calidad, el aporte de nutrientes esenciales y la distribución.",
+               "✓ La ley de la cantidad, calidad, armonía y adecuación."]
+      },
+      {
+        q: "El objetivo de la alimentación es proveer al organismo:",
+        opts: ["✓ Materiales y energía para poder llevar a cabo sus distintas funciones.",
+               "Proteínas de alto valor biológico.",
+               "Alimentos para acumular reservas en tejido adiposo.",
+               "Alimentos para satisfacer demandas de palatabilidad."]
+      },
+      {
+        q: "La alimentación influye en forma directa el metabolismo mediante:",
+        opts: ["La secreción ácida gástrica.",
+               "La acción adecuada de enzimas pancreáticas.",
+               "La absorción de hidratos de carbono.",
+               "✓ La microbiota intestinal."]
+      },
+      {
+        q: "Señale la afirmación correcta en relación al concepto de requerimiento nutricional:",
+        opts: ["Es un concepto epidemiológico, con la finalidad de ser aplicado a colectividades o poblaciones.",
+               "Representa la máxima cantidad de un nutriente que debe ser consumida en promedio por un individuo.",
+               "✓ Es la menor cantidad de nutriente que debe ser consumida o absorbida en promedio por un individuo sano en un período determinado.",
+               "Es un valor fijo, que se mantiene constante a lo largo de las distintas etapas de la vida."]
+      },
+      {
+        q: "Los nutrientes:",
+        opts: ["Son sustancias no absorbibles a nivel del tracto gastrointestinal útiles para el metabolismo orgánico.",
+               "Las proteínas no se consideran nutrientes con función plástica.",
+               "Sustancias caracterizadas por contener C, H y O en su formulación química por lo cual se los considera 'energéticos'.",
+               "✓ Son sustancias constitutivas de la estructura corporal cuya disminución por debajo de un nivel óptimo genera una enfermedad por carencia."]
+      },
+      {
+        q: "En cuanto a la recomendación médica nutricional:",
+        opts: ["✓ Una dieta saludable ayuda a protegernos de la malnutrición en todas sus formas, así como de las enfermedades no transmisibles, entre ellas la diabetes, las cardiopatías, los accidentes cerebrovasculares y el cáncer.",
+               "El uso del 'plato' es una herramienta incompleta de educación nutricional sobre alimentación saludable.",
+               "La ingesta de grasas es fundamental para el correcto funcionamiento de nuestras membranas celulares, por eso la grasa saturada debería representar al menos el 10% de la ingesta calórica total.",
+               "La recomendación nutricional es mejor que el requerimiento."]
+      },
+      {
+        q: "El gasto energético del metabolismo basal representa:",
+        opts: ["Disminuye durante el embarazo y períodos de crecimiento.",
+               "✓ Es la cantidad de energía necesaria para mantener las funciones vitales del organismo en reposo.",
+               "Disminuye con el ejercicio.",
+               "Es la energía necesaria para la absorción, digestión y almacenamiento de los nutrientes."]
+      },
+      {
+        q: "El metabolismo anabólico se desarrolla predominantemente en:",
+        opts: ["✓ El estado postprandial.",
+               "Estados de ayuno prolongado.",
+               "Ayuno intermitente.",
+               "El estado basal."]
+      },
+      {
+        q: "Un sujeto con pobre estado nutricional y que bebe un exceso de alcohol en ayunas, ¿puede sufrir alguna alteración metabólica?",
+        opts: ["Puede desarrollar hiperglucemia.",
+               "Puede desarrollar uremia.",
+               "No; simplemente tendrá los efectos en el SNC del tóxico.",
+               "✓ Puede desarrollar hipoglucemia."]
+      },
+      {
+        q: "Los glucocorticoides:",
+        opts: ["✓ Aumentan la producción hepática de glucosa.",
+               "Aumentan la secreción de somatotrofina.",
+               "Aumentan la sensibilidad a la insulina.",
+               "Inhiben la producción hepática de glucosa."]
+      },
+    ]
+  },
+  {
+    id: "t02", num: "02", title: "NUTRICIÓN — ALIMENTOS",
+    questions: [
+      {
+        q: "¿En cuál de estos alimentos se encuentran en mayor cantidad los ácidos grasos eicosapentanoico (EPA) y docosahexanoico (DHA)?",
+        opts: ["✓ Pescados.", "Lácteos.", "Carne de ave.", "Aceite de canola."]
+      },
+      {
+        q: "Con respecto a las carnes, marque la respuesta correcta:",
+        opts: ["Es un grupo de alimentos fuente de vitamina 'C'.",
+               "✓ El hierro que contienen es el de mayor biodisponibilidad.",
+               "Sus proteínas son de bajo valor biológico.",
+               "Poseen alta cantidad de grasas poliinsaturadas."]
+      },
+      {
+        q: "¿Cuál de los siguientes grupos de alimentos contiene mayor cantidad de proteínas en una misma porción?",
+        opts: ["Cereales.", "Verduras.", "Frutas.", "✓ Legumbres."]
+      },
+      {
+        q: "Los vegetales de hojas verdes:",
+        opts: ["✓ Son ricos en fibra, aportan micronutrientes y antioxidantes.",
+               "Aportan proteínas de alta calidad en una buena proporción.",
+               "Predomina la fibra soluble.",
+               "Aportan elevada densidad calórica en la dieta."]
+      },
+      {
+        q: "Las vitaminas liposolubles requieren para su absorción:",
+        opts: ["Jugo gástrico.", "✓ Bilis y jugo pancreático.", "Insulina.", "Lípidos."]
+      },
+      {
+        q: "La vitamina D:",
+        opts: ["Su fuente es solamente de alimentos de origen vegetal.",
+               "Es una vitamina muy resistente a tratamientos térmicos.",
+               "✓ Para su activación la vitamina precisa la acción de la luz solar.",
+               "Su biosíntesis a partir de la provitamina es exclusivamente hepática."]
+      },
+      {
+        q: "La función de la Vitamina D es:",
+        opts: ["Antioxidante, síntesis de prostaglandinas.",
+               "✓ Formación y mantenimiento de huesos y dientes.",
+               "Coenzima para síntesis de aminoácidos.",
+               "Crecimiento y desarrollo normal de tejidos epiteliales."]
+      },
+      {
+        q: "¿Cuáles de estas funciones realiza la vitamina A?",
+        opts: ["✓ Contribuye a la formación de epitelios.",
+               "Participa en las vías metabólicas de proteínas e hidratos de carbono.",
+               "Es necesaria para la formación de hormonas sexuales y cortisol.",
+               "Participa en el metabolismo del glucógeno."]
+      },
+      {
+        q: "La carencia de vitamina A produce:",
+        opts: ["Glositis.", "✓ Manchas de Bitot.", "Descamación de la piel.", "Alopecía."]
+      },
+      {
+        q: "El escorbuto se produce por déficit de:",
+        opts: ["Complejo B.", "Proteínas.", "Vitamina D.", "✓ Vitamina C."]
+      },
+      {
+        q: "¿Cuál es el nutriente que no existe en el reino vegetal?",
+        opts: ["Calcio.", "Vitamina B2.", "Hierro.", "✓ Vitamina B12."]
+      },
+      {
+        q: "La anemia por déficit de vitamina B12:",
+        opts: ["El cuadro neurológico se caracteriza en su inicio por alteraciones en la marcha y el equilibrio.",
+               "Es microcítica.",
+               "✓ Es frecuente en la cirugía de By-Pass Gástrico por lo cual debe siempre suplementarse.",
+               "La B12 es una vitamina liposoluble."]
+      },
+      {
+        q: "¿Cuáles de las siguientes opciones NO es aportada por el grupo de aceites y grasas?",
+        opts: ["Vitaminas liposolubles.", "Ácidos grasos esenciales.", "Energía concentrada.", "✓ Vitaminas hidrosolubles."]
+      },
+      {
+        q: "La fibra se caracteriza por:",
+        opts: ["Contener pectinas que forman parte de la fibra insoluble.",
+               "✓ Contener principalmente celulosa en la fibra insoluble.",
+               "Ser no digerible, no fermentable y no absorbible.",
+               "Estar formada exclusivamente por estructuras de naturaleza glucídica."]
+      },
+      {
+        q: "La fibra dietética soluble tiene acción principal sobre:",
+        opts: ["La absorción de agua.",
+               "✓ La absorción de carbohidratos y de lípidos.",
+               "La absorción de micronutrientes.",
+               "La motilidad intestinal."]
+      },
+      {
+        q: "¿Qué alimentos debe tener la dieta para favorecer la absorción de hierro no hemínico?",
+        opts: ["Vegetales.", "Leche.", "✓ Carne.", "Queso."]
+      },
+      {
+        q: "En relación al metabolismo del hierro:",
+        opts: ["Su absorción en duodeno es favorecida por nutrientes como los fitatos, oxalatos, taninos y ácidos grasos.",
+               "Los lácteos favorecen su absorción.",
+               "✓ El Fe hemínico presente en las carnes tiene una alta biodisponibilidad y se absorbe entre 15 a 35%.",
+               "El Fe No hem presente en los vegetales es absorbido siempre por difusión simple en la mucosa intestinal."]
+      },
+      {
+        q: "¿En cuál de los siguientes trastornos nutricionales se puede presentar el 'signo de la bandera'?",
+        opts: ["✓ Malnutrición energético-proteica.", "Arriboflavinosis.", "Raquitismo.", "Beri Beri."]
+      },
+    ]
+  },
+  {
+    id: "t03", num: "03", title: "PRESCRIPCIÓN DIETÉTICA",
+    questions: [
+      {
+        q: "¿Cuál es la distribución calórica recomendada en una persona sin patología?",
+        opts: ["HC 30% Prot 35% Gr 35%.", "HC 75% Prot 15% Gr 10%.", "✓ HC 50% Prot 20% Gr 30%.", "HC 50% Prot 35% Gr 15%."]
+      },
+      {
+        q: "Señale la opción correcta:",
+        opts: ["En una dieta saludable, la proporción de omega 6/omega 3 debería ser 20/1.",
+               "✓ Se aconseja que los hidratos de carbono representen entre el 50%-60% del requerimiento energético diario.",
+               "El requerimiento nutricional implica un concepto de carácter epidemiológico.",
+               "El porcentaje promedio de grasa de la dieta de un individuo sano debe ser del 20% del valor calórico total."]
+      },
+      {
+        q: "Señale la distribución de grasas que indicaría en la prescripción alimentaria en una mujer de 37 años, sana, sin antecedentes patológicos previos. IMC: 22.",
+        opts: ["7% saturadas, 10% monoinsaturadas, 13% poliinsaturadas.",
+               "✓ 10% saturadas, 10% monoinsaturadas, 10% poliinsaturadas.",
+               "12% saturadas, 10% monoinsaturadas, 8% poliinsaturadas.",
+               "5% grasas saturadas, 15% monoinsaturadas, 10% polinsaturadas."]
+      },
+      {
+        q: "Señale la afirmación correcta:",
+        opts: ["✓ La ingesta de proteínas no debe exceder los 2g/kg/día de peso teórico.",
+               "La recomendación de calcio establecida por consenso es de 500 a 800 mg/día.",
+               "En pacientes dislipémicos, se debe disminuir la ingesta de ác. grasos saturados e incrementar la de ác. grasos poliinsaturados a 13% del VCT.",
+               "El aporte recomendado de fibra oscila entre 35 a 45 g/d."]
+      },
+      {
+        q: "Señale la opción correcta con respecto a las lipoproteínas:",
+        opts: ["Los quilomicrones transportan especialmente triglicéridos endógenos y son las lipoproteínas más pequeñas.",
+               "Las VLDL son las lipoproteínas más ricas en colesterol.",
+               "Las HDL son las lipoproteínas más grandes y transportan el colesterol hacia la pared de los vasos sanguíneos.",
+               "✓ Las LDL son las encargadas de transportar el colesterol desde el hígado hasta los tejidos periféricos."]
+      },
+      {
+        q: "¿Cuál de las siguientes indicaciones debe presentar la prescripción dietética de un paciente que cursa un episodio de colon irritable?",
+        opts: ["✓ Ingestas frecuentes de pequeños volúmenes y con progresión en el contenido de fibras de acuerdo a la tolerancia.",
+               "Inclusión de lácteos enteros para favorecer la evacuación intestinal.",
+               "Ingesta abundante de líquidos fríos durante las comidas principales, utilización de verduras hervidas como única fuente de fibras.",
+               "Ingesta conjunta de proteínas de origen animal y vegetal, especialmente en el almuerzo acompañada de jugos de frutas naturales."]
+      },
+      {
+        q: "¿A qué se llama dieta hiposódica moderada?",
+        opts: ["✓ Aquella que contiene entre 1000 y 1500 mg de sodio.",
+               "Aquella que contiene entre 250 y 500 mg de sodio.",
+               "Aquella que contiene entre 500 y 1000 mg de sodio.",
+               "Aquella que contiene entre 1500 y 2000 mg de sodio."]
+      },
+      {
+        q: "En la prescripción del plan alimentario del paciente con diabetes tipo 2 obeso, indica:",
+        opts: ["Aumentar el aporte de polisacáridos y disacáridos.",
+               "✓ Fraccionamiento de las comidas y colaciones con disminución del VCT.",
+               "Restringir proteínas de origen animal.",
+               "Disminuir el aporte de fibras."]
+      },
+      {
+        q: "¿Por qué se aconseja incluir fibra soluble en el plan alimentario del paciente con diabetes tipo 2?",
+        opts: ["Favorece la absorción de minerales y vitaminas.",
+               "✓ Disminuye la velocidad de absorción de glucosa en el intestino.",
+               "Acelera el tránsito intestinal.",
+               "Incrementa la secreción de insulina endógena."]
+      },
+      {
+        q: "En el aporte de lípidos a un paciente con Diabetes Mellitus:",
+        opts: ["Los ácidos grasos trans no deben superar el 2% del valor calórico total.",
+               "Se aconseja la incorporación de ácidos grasos monoinsaturados inferiores al 13% de las calorías totales.",
+               "Se recomienda una ingesta no superior a 300 mg/día de colesterol.",
+               "✓ Los ácidos grasos saturados no deben superar el 7% de las calorías totales."]
+      },
+      {
+        q: "Mencione cuál de las siguientes recomendaciones nutricionales en el tratamiento de las dislipidemias es correcta:",
+        opts: ["✓ Consumir ácidos grasos saturados por debajo del 7%.",
+               "Disminuir el consumo de fibras.",
+               "Aumentar el consumo de ácidos grasos poliinsaturados mayor al 10%.",
+               "Aumentar el IMC."]
+      },
+      {
+        q: "Señale la opción correcta:",
+        opts: ["El déficit de hierro se asocia a déficit en el cierre del tubo neural.",
+               "✓ La recomendación de calcio por consenso es de 1000 mg/día.",
+               "El aporte de ácidos grasos saturados debe oscilar entre el 10% y 15% del VCT.",
+               "En pacientes dislipémicos, se debe disminuir la ingesta de ác. grasos saturados e incrementar la de ác. grasos poliinsaturados a 13% del VCT."]
+      },
+    ]
+  },
+  {
+    id: "t04", num: "04", title: "REQUERIMIENTOS NUTRICIONALES",
+    questions: [
+      {
+        q: "Los sólidos presentan un período de retención previo al vaciamiento gástrico, ¿a qué se debe esa retención?",
+        opts: ["A que el contenido en la luz gástrica debe alcanzar la temperatura adecuada.",
+               "A que se debe sensar la cantidad de protones.",
+               "A que es necesario hidrolizar totalmente el contenido de la luz gástrico.",
+               "✓ A que el contenido en la luz gástrica debe alcanzar el tamaño adecuado."]
+      },
+      {
+        q: "El vaciamiento gástrico es estimulado por:",
+        opts: ["Fibra insoluble.", "Grasas no emulsionadas.", "Quimo alcalino.", "✓ El pH ácido del contenido gástrico."]
+      },
+      {
+        q: "Las personas con diabetes no hipertensas deben consumir la siguiente cantidad de sodio en 24 horas:",
+        opts: ["✓ Menor de 2500 mg.", "Menor de 6000 mg.", "Menor de 1500 mg.", "Menor de 4000 mg."]
+      },
+    ]
+  },
+  {
+    id: "t05", num: "05", title: "VALORACIÓN DEL ESTADO NUTRICIONAL (VEN)",
+    questions: [
+      {
+        q: "Con respecto a la valoración del estado nutricional, marque la opción correcta:",
+        opts: ["El peso es un parámetro de gran utilidad en pacientes con Kwashiorkor.",
+               "✓ Abarca la evaluación de la alimentación, el examen clínico nutricional, la antropometría y la evaluación de los parámetros bioquímicos.",
+               "La antropometría no es útil para valorar el estado nutricional.",
+               "El dosaje de albúmina plasmática es muy útil en casos de marasmo."]
+      },
+      {
+        q: "La medición de los pliegues cutáneos permite la evaluación de:",
+        opts: ["La composición corporal.", "Tejido celular subcutáneo.", "Masa magra.", "✓ Masa grasa."]
+      },
+      {
+        q: "El Índice de Masa Corporal (IMC) se obtiene:",
+        opts: ["Dividiendo peso actual por peso ideal.",
+               "Dividiendo peso actual por la estatura.",
+               "Dividiendo peso actual por peso deseable.",
+               "✓ Dividiendo peso actual por el cuadrado de la talla."]
+      },
+      {
+        q: "Marque los parámetros de laboratorio utilizados para evaluar el estado nutricional:",
+        opts: ["Hepatograma, perfil lipídico.",
+               "Hemograma, ionograma y perfil tiroideo.",
+               "✓ Albúmina, transferrina y prealbúmina.",
+               "Glucemia, hemoglobina glicosilada."]
+      },
+      {
+        q: "¿Cuáles de las siguientes no es factor de riesgo para desarrollar Diabetes Gestacional?",
+        opts: ["Macrosomía.", "Diabetes gestacional.", "✓ Edad mayor a 25 años.", "Mortalidad perinatal."]
+      },
+      {
+        q: "Identificar indicadores clínicos de malnutrición:",
+        opts: ["Albúmina sérica menor de 4 g/dl.",
+               "Pérdida voluntaria de 3 kg en 6 meses.",
+               "Perímetro braquial entre percentilos 25-50.",
+               "✓ Pérdida del 5% del peso en un mes y albuminemia < 3 g%."]
+      },
+      {
+        q: "¿Cuál de los siguientes parámetros NO se suele observar en la desnutrición?",
+        opts: ["Aftas y ulceraciones en la boca.",
+               "Acortamiento de la talla.",
+               "Irregularidades menstruales.",
+               "✓ Hipertrofia vellositaria intestinal."]
+      },
+      {
+        q: "Cuando se realiza una amputación debe considerarse: Señale la incorrecta.",
+        opts: ["Flujo.", "Infección.",
+               "✓ Estado de nutrición.",
+               "Función."]
+      },
+    ]
+  },
+  {
+    id: "t06", num: "06", title: "ACTIVIDAD FÍSICA Y NUTRICIÓN",
+    questions: [
+      {
+        q: "¿Qué cuota de proteínas recomienda en un deportista de alto rendimiento?",
+        opts: ["3.2 a 3.5 gr por kilo de peso ideal.",
+               "✓ 1.2 a 1.5 gr por kilo de peso ideal.",
+               "0.8 a 1 gr por kilo de peso ideal.",
+               "2.5 a 3 gr por kilo de peso ideal."]
+      },
+      {
+        q: "Un deportista que entrena 4 horas diarias, ¿cuántas calorías debe agregar al valor calórico total de su dieta?",
+        opts: ["100 calorías por minuto de entrenamiento.",
+               "1 caloría por minuto de entrenamiento.",
+               "1000 calorías por hora de entrenamiento.",
+               "✓ 300 calorías por hora de entrenamiento."]
+      },
+      {
+        q: "¿Cuál es la recomendación a la hora de hidratar a un deportista?",
+        opts: ["5 cc por caloría del VCT adecuado.",
+               "10 cc por cada 2 calorías del VCT correspondiente al deportista.",
+               "50 cc por cada 1000 calorías del VCT.",
+               "✓ Agregar 1 cc de agua por caloría del VCT que necesita ese deportista."]
+      },
+      {
+        q: "En el proceso de termorregulación, esencial en la práctica del ejercicio físico, ¿cuál de estos órganos es fundamental para lograr el equilibrio termorregulador?",
+        opts: ["Bazo.", "Riñón.", "Hígado.", "✓ Piel."]
+      },
+      {
+        q: "Marque la opción correcta entre las siguientes afirmaciones sobre los efectos que produce el ejercicio sobre los niveles del perfil lipídico:",
+        opts: ["Triglicéridos neutro, HDL disminuye, LDL aumenta.",
+               "LDL disminuye, HDL aumenta, triglicéridos aumenta, colesterol total neutro.",
+               "Colesterol total neutro, triglicéridos neutro, LDL neutro.",
+               "✓ Triglicéridos disminuye, LDL disminuye, HDL aumenta."]
+      },
+      {
+        q: "¿Qué alimentos recomienda antes del entrenamiento, con respecto al índice glucémico y por qué?",
+        opts: ["De alto índice glucémico con alto aporte de grasas para disminuir la absorción.",
+               "No es importante el índice glucémico si se acompaña de alta cuota de proteínas.",
+               "De alto índice glucémico para aumentar los depósitos de glucógeno muscular.",
+               "✓ Bajo índice glucémico para evitar la hipoglucemia posterior."]
+      },
+      {
+        q: "Un deportista de alto rendimiento con Diabetes tipo 1, que antes del ejercicio presenta 290 mg% de glucemia, ¿qué conducta debe seguir?",
+        opts: ["Puede realizar ejercicio físico dado que el mismo disminuye los niveles de glucemia y lo compensa metabólicamente.",
+               "✓ Debe medir cetonas, si es positivo aplicar insulina rápida para descender la glucemia y negativizar las cetonas, caso contrario entró en cetosis. Se considera urgencia metabólica.",
+               "Aplicarse insulina lenta, luego medir cetona si es positiva iniciar tratamiento intensivo de insulina hasta descenso de la glucemia.",
+               "Debe aplicarse 10 unidades de insulina rápida y realizar sólo ejercicios aeróbicos de bajo impacto."]
+      },
+      {
+        q: "¿Recomienda dietas hiperproteicas en el deporte y por qué?",
+        opts: ["✓ No, por aumentar la osmolaridad del extracelular con posterior salida de agua del intracelular y aparición de calambres.",
+               "No, porque al aumentar la urea altera la absorción intestinal de aminoácidos necesarios para la reconstrucción muscular.",
+               "Sí, no solo porque aumenta la energía del músculo en contracción y también el rendimiento.",
+               "Sí, porque la alta cuota proteica favorece la hipertrofia muscular y aumento de la fuerza muscular."]
+      },
+    ]
+  },
+  {
+    id: "t07", num: "07", title: "NUTRICIÓN EN MOMENTOS BIOLÓGICOS (LACTANCIA Y ADULTO MAYOR)",
+    questions: [
+      {
+        q: "¿Qué carencia en la embarazada produce el defecto del cierre del tubo neural fetal?",
+        opts: ["Hierro.", "Zinc.", "✓ Ácido fólico.", "Calcio."]
+      },
+      {
+        q: "En la mujer embarazada:",
+        opts: ["La sensibilidad a la insulina aumenta progresivamente en el transcurso del embarazo, siendo máxima en el 3° trimestre.",
+               "La sensibilidad a la insulina es máxima durante el 2° trimestre.",
+               "✓ La sensibilidad a la insulina aumenta en el 1° trimestre y a partir del 2° trimestre desciende progresivamente hasta que en el tercer trimestre hay una insulinoresistencia franca.",
+               "La sensibilidad a la insulina no se modifica durante el embarazo."]
+      },
+      {
+        q: "En el primer trimestre de embarazo, la hiperglucemia puede ocasionar:",
+        opts: ["Aumento de masa grasa.", "Hipoglucemia.", "Alteraciones intelectuales o psicológicas.", "✓ Malformaciones."]
+      },
+      {
+        q: "Señale cuál de las siguientes afirmaciones es correcta (embarazo y screening):",
+        opts: ["✓ A todas las embarazadas se les solicitará una glucosa plasmática en ayunas en la primera consulta.",
+               "No se recomienda realizar la prueba de tolerancia si la mujer no presenta factores de riesgo.",
+               "La insulinoresistencia no es una característica metabólica del embarazo normal.",
+               "Aunque la mujer tenga factores de riesgo importantes no se recomienda efectuar la p75 antes de la semana 24."]
+      },
+      {
+        q: "Durante el embarazo:",
+        opts: ["Madre con BMI> a 30 siempre se recomienda un plan de alimentación para descenso de peso.",
+               "El embarazo en la primera mitad presenta un estado fisiológico de insulinorresistencia con tendencia a la hiperglucemia.",
+               "La segunda mitad del embarazo se caracteriza por insulino sensibilidad.",
+               "✓ Madre con BMI> de 30 debería ganar entre 7,5 a 8 kg durante toda la gestación."]
+      },
+      {
+        q: "¿Cuáles de las siguientes condiciones del recién nacido se asocia con desnutrición materna?",
+        opts: ["Hipoglucemia neonatal.", "Hiperbilirrubinemia neonatal.",
+               "✓ Retraso de crecimiento intrauterino y mortalidad.", "Alto peso al nacer."]
+      },
+      {
+        q: "Durante el embarazo, la malnutrición uterina puede condicionar enfermedades en la vida adulta, esto se conoce como 'Efecto Programming'. ¿A qué enfermedades hace referencia?",
+        opts: ["✓ Riesgo de enfermedades cardiovasculares.", "Desarrollo de enfermedades genéticas.",
+               "Desnutrición.", "Deficiencia de vitaminas y minerales que causen anemia."]
+      },
+      {
+        q: "La ganancia adecuada de peso al final del embarazo en la mujer que inicia el mismo con un IMC de 21 es de:",
+        opts: ["✓ 12,5 Kg.", "10,5 Kg.", "7 Kg.", "18 Kg."]
+      },
+      {
+        q: "Sabemos que la mujer que inicia su embarazo en un peso adecuado tiene mayor probabilidad de tener un RN de peso normal, ¿cuál es el incremento de peso semanal que debe tener una mujer que inicia su embarazo con un peso normal?",
+        opts: ["200 g por semana.", "500 g por semana.", "Entre 300 a 400 g por semana.",
+               "✓ Entre 350 a 450 g por semana."]
+      },
+      {
+        q: "El requerimiento energético no se incrementa en el embarazo, durante el primer trimestre, a menos que estemos frente a estas 2 situaciones:",
+        opts: ["✓ Embarazo con bajo peso, embarazo múltiple.",
+               "Embarazo con peso normal, embarazo múltiple.",
+               "Embarazo gemelar, embarazo múltiple.",
+               "Embarazo con sobrepeso, embarazo gemelar."]
+      },
+      {
+        q: "¿En cuánto se incrementan las necesidades proteicas durante la lactancia?",
+        opts: ["✓ 30 gramos.", "10 gramos.", "15 gramos.", "20 gramos."]
+      },
+      {
+        q: "¿Cuál de los siguientes enunciados definen mejor el concepto de finalidad de la nutrición en el embarazo?",
+        opts: ["Satisfacer el requerimiento de macro y micronutrientes.",
+               "No favorecer el incremento de la mortalidad perinatal.",
+               "✓ Llegar a un embarazo a término con un recién nacido de peso acorde a edad gestacional.",
+               "Cubrir el costo energético fisiológico aumentado."]
+      },
+      {
+        q: "La disminución en la tolerancia a los hidratos de carbono en el anciano resulta de:",
+        opts: ["Menor circulación de ácidos grasos libres.",
+               "Disminución del tejido graso por disminución de peso que se ve en el anciano.",
+               "El sedentarismo no es un factor determinante en la ancianidad.",
+               "✓ Disminución de la masa muscular y menor masa de células beta en el páncreas."]
+      },
+      {
+        q: "¿Qué solicitaría especialmente en un pedido de laboratorio de una persona vegana?",
+        opts: ["Hemograma completo.",
+               "Proteinograma electroforético.",
+               "✓ Dosaje de vitamina B12 y homocisteína.",
+               "Glucemia y albuminemia."]
+      },
+    ]
+  },
+  {
+    id: "t08", num: "08", title: "FACTORES DE RIESGO PARA ENFERMEDAD CARDIOVASCULAR",
+    questions: [
+      {
+        q: "¿Cuál de estos casos se asocia a mayor riesgo de enfermedad cardiovascular?",
+        opts: ["Varón / IMC 24 / cintura 78 cm.",
+               "✓ Mujer / menopáusica / cintura 90 cm.",
+               "Mujer / sobrepeso / cintura 80 cm.",
+               "Varón / LDL 130 / HDL 50."]
+      },
+      {
+        q: "A un paciente de 60 años que tiene el antecedente de haber sufrido un infarto agudo de miocardio, ¿en qué categoría de riesgo cardiovascular se ubica y cuál es el objetivo terapéutico del c-LDL?",
+        opts: ["Moderado riesgo, c-LDL menor de 70 mg/dl.",
+               "Alto riesgo, c-LDL menor de 100 mg/dl.",
+               "✓ Muy alto riesgo, c-LDL menor de 70 mg/dl.",
+               "Alto riesgo, c-LDL menor de 50 mg/dl."]
+      },
+      {
+        q: "¿Cuál de los siguientes NO se considera un factor de riesgo cardiovascular?",
+        opts: ["✓ Presión arterial menor de 135/85 mmHg.",
+               "Colesterolemia mayor de 250 mg/dl y HDL colesterol menor de 35 mg/dl.",
+               "Hiperfibrinogenemia.", "Tabaquismo."]
+      },
+      {
+        q: "¿Cuáles de los siguientes valores de circunferencia de la cintura son de riesgo cardiovascular muy elevado en el varón y en la mujer, respectivamente?",
+        opts: ["107 y 85.", "✓ 102 y 88.", "99 y 83.", "95 y 103."]
+      },
+      {
+        q: "Existe una fuerte asociación de riesgo cardiovascular entre diabetes, tabaquismo, hipertensión arterial y dislipidemia. ¿Cuál de las afirmaciones es la correcta?",
+        opts: ["✓ Existe una fuerte asociación de riesgo cardiovascular entre diabetes, tabaquismo, hipertensión arterial y dislipidemia.",
+               "La diabetes tipo 2 no se asocia a la hipercoagulabilidad.",
+               "El daño miocárdico por fibrosis es un proceso tardío en la evolución de la diabetes.",
+               "La hipertrigliceridemia no se asocia a diabetes mellitus."]
+      },
+      {
+        q: "La principal causa de muerte en personas con Diabetes Tipo 2 es:",
+        opts: ["Nefropatía diabética terminal con requerimiento de diálisis.",
+               "✓ Enfermedad coronaria.",
+               "Enfermedad vascular periférica.", "Cetoacidosis."]
+      },
+      {
+        q: "Las dislipemias genéticas se caracterizan por:",
+        opts: ["Presentarse con baja frecuencia en familiares de los pacientes con dislipemias.",
+               "Presentar valores de colesterol de entre un 20% a 50% por encima de los valores normales.",
+               "Presentar valores de TSH elevados.",
+               "✓ La presencia de xantelasmas, xantomas y otras manifestaciones clínicas específicas."]
+      },
+      {
+        q: "Cuáles de estas opciones enuncia causas de dislipidemia secundaria:",
+        opts: ["✓ Dieta inadecuada, diabetes, hipotiroidismo.",
+               "Sedentarismo.", "Dieta pobre en fibras.", "Hipertiroidismo."]
+      },
+      {
+        q: "El arco corneal es manifestación de:",
+        opts: ["Hipertrigliceridemia.", "Envejecimiento.", "Alteración de apoproteínas E.",
+               "✓ Hipercolesterolemia familiar."]
+      },
+      {
+        q: "¿La existencia de qué lesión en el fondo de ojo sugiere la presencia de retinopatía proliferativa?",
+        opts: ["Microhemorragias.", "Exudados blandos.", "Exudados duros.", "✓ Vasos de neoformación."]
+      },
+      {
+        q: "El efecto colateral más destacado en el tratamiento de las hipercolesterolemias con las resinas de intercambio es:",
+        opts: ["✓ Constipación.", "Miositis.", "Flush cutáneo.", "Hepatopatías."]
+      },
+      {
+        q: "¿Qué droga usaría en primera instancia si el perfil lipídico fuera: Colesterol total 250 mg/dl, Colesterol HDL 35 mg%, Colesterol LDL 155 mg%, Triglicéridos 180 mg%?",
+        opts: ["Ezetimibe 10 mg/día.", "Fenofibrato 200 mg/día.", "Ácido nicotínico 500 mg/día.", "✓ Atorvastatina 10 mg/día."]
+      },
+      {
+        q: "En un paciente que se ubica en una categoría de alto riesgo cardiovascular y que presenta c-LDL: 150 mg/dl, c-HDL: 50 mg/dl y triglicéridos: 180 mg/dl, ¿qué tratamiento farmacológico indica?",
+        opts: ["Ezetimibe más fibratos.", "Ezetimibe.", "✓ Estatinas.", "Fibratos más estatinas."]
+      },
+      {
+        q: "Los fármacos de primera indicación en una hipercolesterolemia son:",
+        opts: ["Omega 3.", "Ácido nicotínico.", "✓ Estatinas.", "Fibratos."]
+      },
+      {
+        q: "¿Cuál de las siguientes patologías es causa secundaria de hipercolesterolemia?",
+        opts: ["✓ Hipotiroidismo.", "Síndrome de malabsorción.", "Síndrome nefrítico.", "Síndrome de Cushing."]
+      },
+      {
+        q: "Marque la opción correcta: Las estatinas son fármacos utilizados para el tratamiento de las dislipidemias:",
+        opts: ["✓ Su mecanismo de acción es a través de la inhibición de la HMG COA reductasa.",
+               "Su acción depende del filtrado glomerular del paciente.",
+               "Su efecto adverso más frecuente es el rush cutáneo.",
+               "Provocan una significativa reducción del HDL."]
+      },
+      {
+        q: "La presencia de un suero turbio lechoso homogéneo luego de 24 horas en refrigerador corresponde a:",
+        opts: ["Aumento de quilomicrones, col HDL y col LDL.",
+               "✓ Exceso de triglicéridos de VLDL.",
+               "Exceso de quilomicrones.", "Exceso de col LDL y col HDL bajo."]
+      },
+      {
+        q: "Un paciente que presenta en la inspección ocular a las 24 horas un suero turbio con una capa cremosa superior sugiere un diagnóstico de:",
+        opts: ["✓ Aumento de Quilomicrones y VLDL.",
+               "Aumento de IDL y Quilomicrones.",
+               "Aumento de Quilomicrones y LDL.", "Aumento de HDL y LDL."]
+      },
+      {
+        q: "Las VLDL:",
+        opts: ["Se sintetizan en el intestino y transportan triglicéridos exógenos.",
+               "Por metabolización hepática generan las LDL.",
+               "Poseen apo B 48 y reciben apo C y apo E de las LDL.",
+               "✓ Poseen apo B 100 y se metabolizan por la lipoproteínlipasa en tejidos extrahepáticos."]
+      },
+      {
+        q: "¿Qué lipoproteína es la principal responsable del transporte de triglicéridos desde el hígado a la periferia?",
+        opts: ["Apo B 48.", "LDL.", "IDL.", "✓ VLDL."]
+      },
+      {
+        q: "¿Cuál de las siguientes lipoproteínas es más rica en triglicéridos?",
+        opts: ["HDL.", "✓ Quilomicrones.", "LDL.", "IDL."]
+      },
+      {
+        q: "Señale la opción correcta (transporte del colesterol):",
+        opts: ["Los quilomicrones formados en las células intestinales llegan al hígado por la vía porta.",
+               "La lipoproteinlipasa es la enzima que se encarga del transporte del colesterol entre las distintas lipoproteínas.",
+               "Normalmente se produce un intercambio permanente de colesterol y triglicéridos entre las HDL y LDL.",
+               "✓ Las partículas HDL se encargan del transporte reverso del colesterol."]
+      },
+      {
+        q: "¿Cuál es la complicación más riesgosa que puede presentar un paciente con Triglicéridos > 1000 mg/dl?",
+        opts: ["Esteatosis hepática.", "Hiperinsulinemia.", "Hiperglucemia.", "✓ Pancreatitis."]
+      },
+      {
+        q: "La hiperlipemia más frecuente en hombres adultos obesos es:",
+        opts: ["✓ Aumento de VLDL.", "Bajo HDL.", "Incremento de quilomicrones.", "Aumento de LDL."]
+      },
+      {
+        q: "¿Cuál de las siguientes condiciones se presenta en una Dislipemia tipo IV?",
+        opts: ["Descenso del Colesterol HDL.", "✓ Aumento de Triglicéridos.",
+               "Aumento de colesterol y triglicéridos.", "Aumento de Colesterol."]
+      },
+      {
+        q: "Las dislipemia tipo V se caracteriza por:",
+        opts: ["✓ Aumento de triglicéridos de quilomicrones y VLDL.",
+               "Aumento de triglicéridos endógenos únicamente.",
+               "Descenso de triglicéridos exógenos y aumento de endógenos.",
+               "Aumento de colesterol total y colesterol HDL."]
+      },
+      {
+        q: "¿Cuál de las siguientes dislipemias primarias es la más frecuente?",
+        opts: ["Disbetalipoproteinemia.", "Hipercolesterolemia familiar homocigota.",
+               "✓ Hiperlipemia combinada familiar.", "Hiperquilomicronemia familiar."]
+      },
+      {
+        q: "Un paciente de 40 años es internado en UCI por IAM. Colesterol 380 mg/dl y triglicéridos 200 mg/dl. El padre falleció de IAM a los 38 años. ¿Cuál es el diagnóstico etiológico más probable?",
+        opts: ["✓ Una hipercolesterolemia familiar heterocigota.",
+               "Una hipercolesterolemia familiar homocigota.",
+               "Una hipercolesterolemia poligénica.", "Una dislipidemia familiar combinada."]
+      },
+      {
+        q: "¿En qué situación resulta necesario solicitar un lipidograma electroforético?",
+        opts: ["Con un colesterol HDL de 35 mg/dl en una mujer de 65 años.",
+               "Con un colesterol LDL de 190 mg/dl en un hombre de 55 años.",
+               "✓ Con triglicéridos de 650 mg/dl en una mujer de 27 años.",
+               "En una mujer embarazada entre las 24 y 28 semanas."]
+      },
+      {
+        q: "¿Cuáles de las siguientes alteraciones de los lípidos plasmáticos no es característica de la diabetes tipo 2?",
+        opts: ["✓ Aumento de apo A y descenso de apo B.",
+               "Hipertrigliceridemia en ayunas y postprandial.",
+               "Formación de LDL pequeñas y densas.", "Descenso del colesterol de HDL."]
+      },
+      {
+        q: "Ante un paciente con hipercolesterolemia, ¿cuál es la endocrinopatía a descartar?",
+        opts: ["✓ Hipotiroidismo.", "Síndrome de Cushing.", "Acromegalia.", "Síndrome de ovario poliquístico."]
+      },
+      {
+        q: "¿Qué cambio de dieta y/o hábito recomendaría especialmente para un paciente con hipertrigliceridemia aislada, sin hipercolesterolemia?",
+        opts: ["Reducir las grasas saturadas y el colesterol.",
+               "✓ Reducir los hidratos de carbono simples y el alcohol.",
+               "Aumentar el consumo de alimentos ricos en fibra insoluble.",
+               "Reducir las grasas saturadas."]
+      },
+    ]
+  },
+  {
+    id: "t09", num: "09", title: "DESNUTRICIÓN",
+    questions: [
+      {
+        q: "¿Cuál es la etiología del Kwashiorkor?",
+        opts: ["Avitaminosis.", "Deficiencia de aporte energético.", "✓ Deficiencia de aporte proteico.", "Parasitosis."]
+      },
+      {
+        q: "¿Cuál es la etiología del marasmo?",
+        opts: ["✓ Deficiencia energético-proteica.", "Deficiencia de aporte proteico.",
+               "Deficiencia de Vitamina C.", "Deficiencia de Vitamina A."]
+      },
+      {
+        q: "La desnutrición caracterizada por anemia, trastornos electrolíticos, edema, hipoalbuminemia, gran compromiso de la inmunidad, hepatomegalia, se denomina:",
+        opts: ["Marasmo.", "Desnutrición hospitalaria.", "✓ Desnutrición energético-proteica (Kwashiorkor).", "Desnutrición crónica."]
+      },
+      {
+        q: "El cuadro de kwashiorkor–marasmático:",
+        opts: ["Se produce cuando hay una disminución en el aporte de todos los nutrientes e insuficiente aporte en calorías.",
+               "✓ Se produce cuando en una desnutrición crónica tipo marasmática se instala cualquier injuria que provoque respuesta inflamatoria sistémica.",
+               "Se produce por una falta prolongada de ingesta alimentaria.",
+               "Se produce cuando predomina un déficit marcado de aporte proteico y de aminoácidos y suficiente aporte de calorías."]
+      },
+      {
+        q: "Entre los distintos cuadros descriptos de desnutrición, la principal diferencia clínica entre el marasmo y el kwashiorkor, es:",
+        opts: ["La disminución del tejido celular subcutáneo.",
+               "Linfopenia.", "La anemia.", "✓ La presencia de edemas."]
+      },
+    ]
+  },
+  {
+    id: "t10", num: "10", title: "SOPORTE / APOYO NUTRICIONAL",
+    questions: [
+      {
+        q: "¿En cuál de estas situaciones usted indicaría alimentación por vía parenteral?",
+        opts: ["Fístula de bajo débito.", "✓ Íleo intestinal prolongado.", "Cáncer gástrico.", "ACV con disfagia."]
+      },
+      {
+        q: "¿Cuáles son los componentes que influyen en la osmolaridad de las fórmulas enterales?",
+        opts: ["Polisacáridos, sodio y potasio.",
+               "✓ Hidratos de carbono simples, aminoácidos y electrolitos.",
+               "Hidratos de carbono complejos, aminoácidos y sodio.", "Las grasas."]
+      },
+      {
+        q: "Los componentes principales de la caquexia neoplásica son:",
+        opts: ["Pérdida de peso corporal y disminución de la circunferencia abdominal.",
+               "✓ Anorexia, consecuencias metabólicas, pérdida de peso.",
+               "Todas las respuestas son correctas.",
+               "Alteraciones a nivel del gusto y del olfato determinadas por la misma neoplasia."]
+      },
+    ]
+  },
+  {
+    id: "t11", num: "11", title: "OBESIDAD",
+    questions: [
+      {
+        q: "El índice de masa corporal es utilizado para el diagnóstico de obesidad:",
+        opts: ["IMC > 37 kg/m2 es diagnóstico de obesidad clase III o mórbida.",
+               "IMC > 40 kg/m2 es diagnóstico de obesidad clase I o leve.",
+               "✓ IMC > 40 kg/m2 es diagnóstico de obesidad clase III o mórbida.",
+               "IMC > 27 kg/m2 es diagnóstico de obesidad clase II o moderada."]
+      },
+      {
+        q: "La obesidad se produce por:",
+        opts: ["Sedentarismo.",
+               "Centros de la saciedad ubicados en el hipotálamo lateral (Ag RP y NPY) aumentarían la ingesta calórica.",
+               "✓ Exceso de ingesta de calorías carbograsas y bajo gasto energético.",
+               "Un exceso de ingesta calórica influenciado por enterohormonas (GLP1)."]
+      },
+      {
+        q: "Indicaciones de cirugía bariátrica:",
+        opts: ["Paciente con obesidad y diagnóstico de esquizofrenia.",
+               "✓ Paciente entre 18 y 65 años que presente un IMC = o > de 40.",
+               "Paciente con trastornos de la conducta alimentaria.", "IMC > 25 con comorbilidades."]
+      },
+      {
+        q: "Se define la obesidad mórbida cuando el IMC supera a:",
+        opts: ["27.", "✓ 40.", "30.", "35."]
+      },
+      {
+        q: "Se debe realizar un tratamiento agresivo de la obesidad, incluso con fármacos o cirugía:",
+        opts: ["En caso de úlcera varicosa.", "Cuando supere el IMC de 30.",
+               "En caso de artrosis severa.", "✓ Cuando supere el IMC de 40."]
+      },
+      {
+        q: "¿Cuál de las condiciones definen que un paciente obeso sea sometido a cirugía bariátrica?",
+        opts: ["Obeso y con diabetes tratado con insulina.",
+               "Obeso con hipertrigliceridemia.",
+               "Obeso y con diabetes tratado con dos drogas no insulínicas.",
+               "✓ Obeso mórbido."]
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones coincide totalmente con la definición actual de obesidad?",
+        opts: ["Enfermedad crónica que presenta un exceso de peso, cuya magnitud y distribución condicionan la salud del individuo.",
+               "Enfermedad crónica con aumento del compartimiento graso, acompañada con IMC mayor a 25.",
+               "Enfermedad crónica causada por una ingesta excesiva de nutrientes, con aumento del peso corporal a expensas del tejido graso uniformemente distribuido.",
+               "✓ Enfermedad crónica de origen multifactorial, caracterizada por aumento en la proporción de grasa corporal, cuya magnitud y distribución condicionan la salud del individuo."]
+      },
+      {
+        q: "En un paciente obeso, ¿cuál de las siguientes fuentes de hidratos de carbono se aconseja consumir en mayor cantidad?",
+        opts: ["Productos de pastelería con harina integral.", "Dulces con fructosa.",
+               "✓ Frutas y verduras.", "Carnes magras."]
+      },
+      {
+        q: "Las señales gastrointestinales que regulan el apetito son:",
+        opts: ["✓ Ghrelina, CCK, Neuropéptido Y, Péptido YY y GLP 1.",
+               "Las señales sensoriales, especialmente el gusto.",
+               "Neuropéptido Y, Glucosa, Insulina y GLP 1.",
+               "CCK, Insulina, GLP1, Leptina y Glucosa."]
+      },
+      {
+        q: "¿Cuál de las siguientes adipoquinas no genera fenómenos proinflamatorios, insulinoresistencia y disfunción endotelial?",
+        opts: ["Interleuquina 1.", "Factor de necrosis tumoral alfa.", "Resistina.", "✓ Adiponectina."]
+      },
+    ]
+  },
+  {
+    id: "t12", num: "12", title: "ENFERMEDAD HEPATOBILIAR",
+    questions: [
+      {
+        q: "¿Cuáles son las complicaciones de las hepatopatías crónicas que demandan recaudos nutricionales especiales?",
+        opts: ["Encefalopatía hepática y síndrome de abstinencia alcohólica.",
+               "✓ Síndrome ascítico-edematoso y encefalopatía hepática.",
+               "Encefalopatía hepática y alteraciones óseas.",
+               "Síndrome ascítico-edematoso y trastornos de la coagulación."]
+      },
+      {
+        q: "En un paciente con esteatosis hepática no alcohólica, indicaría:",
+        opts: ["Ácido fólico, vitaminas.", "Hidratos de carbono de alta carga glucémica.",
+               "Disminuir el porcentaje de grasas.", "✓ Normalizar el peso, de manera gradual."]
+      },
+      {
+        q: "¿Por qué motivo se prefiere las proteínas vegetales en la alimentación del paciente con cirrosis hepática?",
+        opts: ["Aceleran el tiempo de evacuación gástrico.", "Porque son más económicas y de fácil digestibilidad.",
+               "Son ricas en aminoácidos como cisteína y metionina.",
+               "✓ Poseen fibras y bajo contenido de aminoácidos aromáticos."]
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones es correcta en la recuperación de un paciente que ha tenido su primer episodio de encefalopatía hepática?",
+        opts: ["Seleccionar proteínas, priorizando las de origen cárneo (vacuna, porcina, etc.).",
+               "✓ Indicar un aporte de proteínas que no supere los 1,2 g/kg/d.",
+               "A partir de ese momento, el consumo diario de proteínas no debe sobrepasar los 0,5 g/kg/día.",
+               "Indicar suplementos vitamínicos a dosis máxima."]
+      },
+      {
+        q: "Paciente masculino de 68 años con cirrosis hepática (ascitis). ¿Qué le indicaría?",
+        opts: ["Dieta con mayor aporte de AA aromáticos.",
+               "Dieta hiposódica, hipoproteica y abundante líquido.",
+               "Dieta con restricción hidrosalina, hiperproteica, hipercalórica.",
+               "✓ Dieta hiposódica, con restricción hídrica y con adecuada ingesta proteica con aumento de AA ramificados."]
+      },
+      {
+        q: "Paciente masculino de 68 años con cirrosis hepática (sin ascitis, con sarcopenia). ¿Qué le recomienda?",
+        opts: ["Dieta rica en sal de mesa y abundante ingesta de líquidos.",
+               "✓ Una ingesta de proteínas entre 1,2-1,5 g/Kg de peso corporal.",
+               "Restricción hídrica, dieta hiposódica con mayor aporte de folatos y de carbohidratos.",
+               "Dieta hipoproteica."]
+      },
+    ]
+  },
+  {
+    id: "t13", num: "13", title: "DIABETES: CLASIFICACIÓN Y CLÍNICA",
+    questions: [
+      {
+        q: "Son ciertas las siguientes afirmaciones acerca del Diagnóstico de Diabetes, EXCEPTO:",
+        opts: ["Glucemia en ayunas igual o mayor a 126 mg/dl.",
+               "Glucemia de 200 mg/dl a las 2 hs de la carga de 75 gr de glucosa en la POTG.",
+               "✓ Una glucemia mayor a 100, pero menor a 126 mg/dl merece conducta expectante.",
+               "Poliuria, polidipsia y pérdida de peso, más glucemia al azar mayor o igual a 200/dl."]
+      },
+      {
+        q: "Un paciente con una glucemia de 165 mg/dl a las 2 horas de sobrecarga con 75 gramos de glucosa se considera:",
+        opts: ["Normal.", "✓ Tolerancia a la glucosa alterada (TGA).", "Diabético.", "Se considera realizar otra prueba diagnóstica."]
+      },
+      {
+        q: "En la patogénesis de la Diabetes Tipo 2 intervienen:",
+        opts: ["✓ Insulinoresistencia hepática y periférica.", "Glucosuria.",
+               "Disminución de la secreción de glucagon.", "Incremento del efecto incretina."]
+      },
+      {
+        q: "Señale la opción incorrecta:",
+        opts: ["✓ El 50% de los casos de diabetes corresponden a la diabetes tipo 2.",
+               "El LADA es la diabetes inmunomediada de instalación lenta en el adulto.",
+               "La diabetes tipo 1 se debe a la presencia de marcadores genéticos y un proceso autoinmune que destruye los islotes pancreáticos.",
+               "El MODY es producido por defectos genéticos en la secreción de insulina."]
+      },
+      {
+        q: "Paciente de 45 años con pérdida de peso, astenia, poliuria, polidipsia, balanopostitis, que presenta glucemia de 205 mg:",
+        opts: ["✓ Tiene diagnóstico de diabetes mellitus.",
+               "Debe repetir glucemia en ayunas.",
+               "Deben agregarse antecedentes familiares de diabetes para hacer el diagnóstico.",
+               "Necesita dos glucemias en ayunas elevadas para hacer el diagnóstico."]
+      },
+      {
+        q: "La Diabetes MODY, en la clasificación actual, está considerada como:",
+        opts: ["Una Diabetes Tipo 1 no autoinmune.",
+               "✓ Un defecto genético en la función de la célula beta del páncreas.",
+               "Una Diabetes Tipo 2 sin resistencia a la insulina.", "Una forma de diabetes autoinmune."]
+      },
+      {
+        q: "¿Cuál de las siguientes corresponde a la correcta clasificación de la diabetes del adulto presente en jóvenes (MODY)?",
+        opts: ["Es una forma de diabetes infantojuvenil.", "Es una forma de diabetes autoinmune solapada.",
+               "✓ Defectos genéticos en la acción de la insulina.", "Defectos genéticos en la función de la célula beta."]
+      },
+      {
+        q: "Los defectos genéticos en la función de las células beta del páncreas se clasifican como:",
+        opts: ["Formas no clasificadas de diabetes mellitus.", "Diabetes mellitus tipo 1.",
+               "Diabetes mellitus tipo 2.", "✓ Otros tipos específicos de diabetes."]
+      },
+      {
+        q: "¿Cuáles son las características clínicas que debe presentar un paciente con diabetes para sospechar LADA?",
+        opts: ["Paciente mayor de 30 años con niveles glucémicos al diagnóstico entre 250-300 mg%.",
+               "Paciente mayor de 30 años normopeso con requerimiento de insulinoterapia al diagnóstico.",
+               "Paciente mayor de 30 años, obeso y dislipémico.",
+               "✓ Paciente mayor de 30 años normopeso sin requerimiento de insulinoterapia al diagnóstico."]
+      },
+      {
+        q: "El punto de corte para el diagnóstico de diabetes es glucemia en ayunas >126 mg%, porque fue comprobado que a partir del mismo aumenta significativamente el desarrollo de:",
+        opts: ["Insuficiencia cardíaca.", "Enfermedad cardiovascular.", "✓ Retinopatía.", "Nefropatía."]
+      },
+      {
+        q: "Paciente masculino de 45 años con glucemia de 132 mg/dl en laboratorio de rutina. ¿Qué hace?",
+        opts: ["✓ Solicita PTOG.", "Hace diagnóstico de diabetes.", "Se descarta diabetes.",
+               "Solicita una glucemia con ayuno de 8 hs para poder hacer diagnóstico."]
+      },
+      {
+        q: "En un paciente que tiene dos glucemias consecutivas de 114 mg% y 120 mg%, ¿qué estudios solicita para descartar o confirmar diabetes mellitus?",
+        opts: ["Hemoglobina glicosilada.", "✓ Test de tolerancia a la glucosa.", "Triglicéridos.", "Insulinemia."]
+      },
+      {
+        q: "El test de preferencia para diagnosticar diabetes mellitus en niños y adultos es:",
+        opts: ["El dosaje de hemoglobina glicosilada.", "✓ La glucemia en ayunas.",
+               "La insulinemia plasmática.", "El dosaje de anticuerpos antiGAD."]
+      },
+      {
+        q: "Paciente de 54 años sedentario, fumador, IMC 32, TA 150/100, LDL 180, glucemia 115-120 mg/dl. ¿Cuál de las siguientes conductas le indica?",
+        opts: ["Cambios de estilo de vida: dieta, ejercicio, supresión del tabaco.",
+               "Cambio de estilo de vida y estatinas.",
+               "✓ Prueba oral de tolerancia a la glucosa.",
+               "Cambio de estilo de vida, estatinas e inhibidores de la enzima convertidora."]
+      },
+      {
+        q: "Paciente de sexo femenino, 56 años. PTOG: glucemia basal 98 mg/dl / glucemia 2 hs 178 mg/dl. ¿Qué diagnóstico presenta?",
+        opts: ["Glucemia en ayunas alterada.", "✓ Tolerancia alterada a la glucosa.",
+               "Diabetes Tipo 2.", "Normal."]
+      },
+      {
+        q: "Un paciente con dos glucemias basales en plasma venoso entre 100 y 125 mg/dl y dos determinaciones de HbA1c ≥6.2 debe considerarse:",
+        opts: ["✓ Glucemia alterada en ayunas.", "Diabetes mellitus.",
+               "Glucemia en Ayunas normal.", "Tolerancia alterada a la glucosa."]
+      },
+      {
+        q: "Paciente de 53 años, IMC 22, pérdida de 10 kg en 6 meses, tres drogas, HbA1c 8,70%. ¿Qué situación clínica define comenzar tratamiento con insulina?",
+        opts: ["Paciente de 87 años, DM2 10 años, normopeso, metformina 2000 mg, HbA1c 9,40%.",
+               "Paciente de 18 años, obeso, DM recién diagnosticada, HbA1c 8,5%.",
+               "DM2 IMC 28, Metformina + Glicazida, HbA1c 8%.",
+               "✓ Paciente de 53 años, IMC 22, pérdida de 10 kg en 6 meses, tres drogas, HbA1c 8,70%."]
+      },
+      {
+        q: "La realización de detección para la diabetes mellitus estaría indicada en las siguientes situaciones, EXCEPTO:",
+        opts: ["Personas con antecedentes familiares de primer grado de diabetes.",
+               "Historia de diabetes gestacional.", "Obesidad.",
+               "✓ Adultos menores de 50 años, normopeso, sin antecedentes familiares."]
+      },
+      {
+        q: "¿Cuál es el principal factor de riesgo para el desarrollo de Diabetes tipo 2?",
+        opts: ["Sedentarismo.", "Envejecimiento.", "✓ Obesidad.", "Bajo nivel socio-económico."]
+      },
+      {
+        q: "Señale cuál es un factor de riesgo mayor para las úlceras de pie en el diabético:",
+        opts: ["Pobre control glucémico.", "Miopatía.", "✓ Vasculopatía periférica.", "Neuropatía central."]
+      },
+    ]
+  },
+  {
+    id: "t14", num: "14", title: "COMPLICACIONES CRÓNICAS DE LA DIABETES",
+    questions: [
+      {
+        q: "Se considera que un paciente tiene un buen control de su diabetes (de acuerdo a la ADA) cuando presenta:",
+        opts: ["✓ Glucemias preprandiales de 90-130 mg/dl, HbA1c < 7%, glucemia postprandial < 180 mg/dl.",
+               "Glucemias preprandiales de 126-140 mg/dl, HbA1c > 7%, glucemia postprandial < 160 mg/dl.",
+               "Glucemias preprandiales de 160 mg/dl, HbA1c > 8%, glucemia postprandial < 180 mg/dl.",
+               "Glucemias preprandiales entre 140-180 mg/dl, HbA1c < 6%, glucemia postprandial < 200 mg/dl."]
+      },
+      {
+        q: "Marque la opción correcta acerca de la neuropatía diabética:",
+        opts: ["Se reconoce porque el paciente tiene dolor al caminar y calma con el reposo.",
+               "Es más frecuente en mujeres.", "Es siempre sintomática y se diagnostica con la clínica del paciente y el monofilamento.",
+               "✓ Es distal y simétrica."]
+      },
+      {
+        q: "De los signos y síntomas que a continuación se señalan, ¿cuál corresponde a una neuropatía autonómica?",
+        opts: ["Oftalmoplejía del IV par.", "Síndrome del túnel carpiano.", "✓ Infarto silente.", "Amiotrofia diabética."]
+      },
+      {
+        q: "¿Cuándo debe iniciarse el screening para nefropatía por diabetes en un paciente con Diabetes Tipo 2?",
+        opts: ["A los 2 años del diagnóstico.", "A los 10 a 15 años del diagnóstico.",
+               "✓ Al momento del diagnóstico.", "A los 5 años del diagnóstico."]
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones es característica respecto de los pacientes con neuropatía periférica?",
+        opts: ["Le facilita la deambulación en pisos irregulares.",
+               "✓ Es causa frecuente de úlceras sin dolor.",
+               "El trastorno aparece luego de 5 a 10 años de tener Diabetes.",
+               "Se da cuenta cuando aparece la alteración."]
+      },
+      {
+        q: "La neuropatía hiperalgésica se caracteriza por la presencia de:",
+        opts: ["Dolor durante el día que calma con el reposo con las piernas en alto.",
+               "✓ Dolor durante todo el día, con exacerbaciones nocturnas, que calma con medicación específica para el dolor neuropático.",
+               "Dolor nocturno que calma con antiinflamatorios no esteroides.",
+               "Dolor que se incrementa durante la marcha y que calma al detener la misma."]
+      },
+      {
+        q: "¿Qué tipo de polineuropatía es más frecuente en diabetes?",
+        opts: ["Neuropatía sensitiva.", "✓ Polineuropatía simétrica distal mixta.",
+               "Polineuropatía asimétrica distal.", "Neuropatía radial."]
+      },
+      {
+        q: "La Neuropatía Diabética se caracteriza por ser:",
+        opts: ["Desmielinización segmentaria sin alteración del velocidad de conducción del nervio.",
+               "✓ Axonopatía degenerativa con desmielinización segmentaria y disminución de la velocidad de conducción del nervio.",
+               "Lesión de placa motora.",
+               "Desmielinización no segmentaria con disminución de la velocidad de conducción del nervio."]
+      },
+      {
+        q: "El compromiso neuropático del sistema nervioso autónomo en las personas con Diabetes es:",
+        opts: ["✓ La consecuencia de la afectación de las fibras finas parasimpáticas y simpáticas.",
+               "Muy infrecuente en pacientes con Diabetes.",
+               "La resultante del compromiso de las fibras simpáticas mielinizadas.",
+               "Solamente pasible de observar en los pacientes con Diabetes tipo 1."]
+      },
+      {
+        q: "Un paciente con Diabetes tipo 1 de 2 años de diagnóstico, consulta por dolor lacerante y parestesias en miembros inferiores. HbA1c de 9,5%. ¿Qué conducta le parece la más apropiada?",
+        opts: ["Indica Amitriptilina.", "Realiza un Electromiograma.",
+               "✓ Corrige la glucemia y lo reevalúa luego de lograr estabilidad metabólica.", "Indica Gabapentin."]
+      },
+      {
+        q: "¿Cuál de los siguientes elementos le hará pensar con más fuerza que la enfermedad renal en un diabético es causada por la Diabetes?",
+        opts: ["Acantocitos en sedimento urinario.", "Dilatación severa de las vías urinarias en ecografía.",
+               "Rápido deterioro de la Tasa de Filtrado Glomerular.", "✓ Presencia de retinopatía diabética."]
+      },
+      {
+        q: "¿Qué primer medida toma frente a un paciente diabético hiperglucémico que presenta en el fondo de ojo microaneurismas y algunos derrames exudativos?",
+        opts: ["Panfotocoagulación.", "Control cada dos años.",
+               "✓ Estricto control glucémico y de la tensión arterial.", "Fotocoagulación."]
+      },
+      {
+        q: "¿Cuál de estos enunciados caracteriza la presencia de Retinopatía Diabética Proliferativa?",
+        opts: ["✓ Neovascularización.", "Exudados blandos.", "Entrecruzamiento venoso.", "Microaneurismas."]
+      },
+      {
+        q: "Los métodos complementarios elementales para diagnosticar una osteomielitis aguda son:",
+        opts: ["Eritrosedimentación y recuento de leucocitos.", "EcoDoppler, Arteriografía y RNM.",
+               "TAC o RNM.", "✓ Rx de pie, sonda acanalada, VSG, Pr C reactiva, RNM y punción-biopsia ósea."]
+      },
+      {
+        q: "Entre los signos clínicos de vasculopatía periférica, se encuentran:",
+        opts: ["Reflejos patelar y aquiliano disminuidos.",
+               "Disminución de la sudoración de miembros inferiores y falta de vellosidad.",
+               "✓ Claudicación intermitente, temperatura local y pulsos periféricos disminuidos a la palpación.",
+               "Parestesia y sensibilidad al dolor disminuidas."]
+      },
+      {
+        q: "¿Cuáles son las infecciones más comunes en las personas con Diabetes?",
+        opts: ["✓ Cutáneas.", "Infecciones productoras de gas.", "Otitis externa maligna.", "Tuberculosis."]
+      },
+      {
+        q: "En relación a la Enfermedad renal y Cardiovascular en la persona con Diabetes, ¿cuál es la afirmación más adecuada?",
+        opts: ["No hay datos que evalúen la prevalencia de Enfermedad cardiovascular en las personas que tiene enfermedad renal por Diabetes.",
+               "✓ Las personas con Enfermedad renal por diabetes tienen un alto riesgo cardiovascular y esto está relacionado por factores de riesgo comunes para ambas complicaciones.",
+               "No existe mayor riesgo cardiovascular en las personas con enfermedad renal y Diabetes.",
+               "Si bien la prevalencia de Enfermedad cardiovascular es mayor en la persona con enfermedad renal, esta asociación es casual."]
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones es correcta en relación a la medición de la albuminuria?",
+        opts: ["✓ Valores > 30 mg albuminuria/gr creatininuria no solamente son marcadores de nefropatía, sino también son marcadores de disfunción endotelial y riesgo cardiovascular aumentado.",
+               "No es necesario tener ninguna consideración antes de medirla ya que no existen falsos positivos.",
+               "Se considera patológico cuando los valores superan los 100 mg/24 hs.",
+               "Solo puede realizarse la medición en orina de 24 hs."]
+      },
+      {
+        q: "Las úlceras de origen vascular de un paciente con diabetes comúnmente se encuentran en:",
+        opts: ["Sobre la superficie plantar del pie.", "Sobre los gemelos.",
+               "✓ Sobre la superficie dorsal del pie.", "En la región pretibial."]
+      },
+      {
+        q: "Son componentes de un pie de alto riesgo (señale la INCORRECTA):",
+        opts: ["✓ Falta de educación diabetológica.", "Hallux valgus.",
+               "Vasculopatía periférica.", "Neuropatía periférica."]
+      },
+      {
+        q: "El diagnóstico diferencial más exacto entre neuroartropatía de Charcot y osteomielitis puede hacerse por:",
+        opts: ["Rx simple de ambos pies.", "Centellograma con leucocitos marcados.",
+               "✓ Clínica, diferencias radiológicas, eritrosedimentación, PCR y punción-biopsia ósea para cultivo.", "TAC o RNM."]
+      },
+      {
+        q: "El cuidado del pie incluye:",
+        opts: ["Usar medias de lycra/nylon.", "Hacer baños de pie.",
+               "✓ Cortar las uñas en línea recta.", "Caminar sólo con zapatillas."]
+      },
+      {
+        q: "El cultivo y antibiograma de las úlceras del pie se hace:",
+        opts: ["Punción por piel sana.", "✓ Curetaje.", "Lavado.", "Biopsia."]
+      },
+      {
+        q: "Un paciente con diabetes tipo 2 consulta por úlcera plantar de 2 meses de evolución con inflamación y supuración. Índice tobillo/brazo 1 y HbA1c 6,5%. ¿Cuál es la conducta apropiada?",
+        opts: ["Realizar score sensitivo y debridar.", "Debridar y controlar evolución.",
+               "Realizar score sensitivo e indicar antibióticos.",
+               "✓ Debridar, indicar antibioticoterapia e indicar zapato de descarga."]
+      },
+      {
+        q: "Para diferenciar un dolor de reposo de origen isquémico, de uno neuropático, se debe realizar al paciente:",
+        opts: ["✓ Presión absoluta en tobillo.", "Tensión transcutánea de oxígeno.",
+               "Presión absoluta en dedo.", "Tobillo/brazo."]
+      },
+      {
+        q: "¿Qué elementos clínicos deben usarse para valorar flujo de miembros inferiores?",
+        opts: ["Soplos, faneras, pulsos, relleno capilar.",
+               "✓ Soplos, relleno venoso, relleno capilar, pulsos.",
+               "Palidez, pulsos, eritrocianosis, soplos.", "Temperatura, pulsos, relleno venoso, relleno capilar."]
+      },
+      {
+        q: "La sensibilidad vibratoria normal con los medidores sensitivos cuantitativos es:",
+        opts: ["Menor 2 mV.", "✓ Menor 15 mV.", "Menor 10 mV.", "Menor 5 mV."]
+      },
+      {
+        q: "La hipotensión ortostática se diagnostica por la caída de la TA sisto-diastólica al incorporarse. Esa caída debe ser del orden de:",
+        opts: ["✓ Más de 20 mmHg de presión sistólica.",
+               "Siempre que el paciente sea hipertenso.",
+               "Menos de 10 mmHg de presión diastólica.",
+               "Menos de 15 mmHg de presión sistólica o menos de 10 mmHg de la diastólica."]
+      },
+      {
+        q: "¿Cuál es el porcentaje de HbA1c ofrece estimación del control diabético durante cuánto tiempo?",
+        opts: ["Los 7 meses anteriores.", "El mes anterior.", "✓ Los 3 meses anteriores.", "Los 5 meses anteriores."]
+      },
+    ]
+  },
+  {
+    id: "t15", num: "15", title: "COMPLICACIONES AGUDAS DE LA DIABETES",
+    questions: [
+      {
+        q: "Se define hipoglucemia:",
+        opts: ["✓ Por glucemias inferiores a 70 mg/dl.", "Por la excitación del SNS.",
+               "Por la pérdida de conocimiento.", "Por glucemias menores de 80 mg/dl."]
+      },
+      {
+        q: "¿Qué haría cuando un diabético presenta palidez y sudoración fría?",
+        opts: ["Llama al médico y espera que llegue.", "Le da sal.", "Le inyecta insulina.", "✓ Le da azúcar."]
+      },
+      {
+        q: "Usted está de guardia y recibe un paciente con antecedentes de diabetes que presenta deterioro del sensorio y glucemia de 560 mg/dl. ¿Qué pedido de laboratorio NO se puede omitir?",
+        opts: ["✓ Estado ácido-base, ionograma, sedimento urinario.",
+               "Hemograma, urocultivo y función renal.",
+               "Hemograma, ionograma, hepatograma.", "Hemocultivo, ionograma, hemograma."]
+      },
+      {
+        q: "El deterioro progresivo de la respiración hasta la de Kussmaul depende de:",
+        opts: ["La insuficiencia pre-renal.", "✓ La profundización de la acidosis metabólica.",
+               "La hiperglucemia por encima de 500 mg%.", "El estado hiperosmolar."]
+      },
+      {
+        q: "La causa más frecuente de Cetoacidosis diabética es:",
+        opts: ["✓ Infección.", "Estrés psíquico.", "Debut diabético.", "Omisión de aplicación de la insulina."]
+      },
+      {
+        q: "La cetoacidosis diabética se produce por:",
+        opts: ["Falta de actividad física.", "✓ Abandono del tratamiento o infecciones.",
+               "Exceso de ejercicio.", "Aplicaciones de insulina en exceso."]
+      },
+      {
+        q: "El edema cerebral, como complicación de la cetoacidosis diabética:",
+        opts: ["Es más frecuente cuanto mayor la edad del paciente.",
+               "Requiere del tratamiento con aporte de Bicarbonato E.V.",
+               "✓ Sobreviene con frecuencia por el descenso glucémico abrupto en el marco del tratamiento.",
+               "Retrograda espontáneamente con la corrección de la glucemia."]
+      },
+      {
+        q: "Las medidas de tratamiento de la cetoacidosis diabética incluyen (señale la INCORRECTA):",
+        opts: ["Insulina.", "Solución fisiológica.", "✓ Magnesio.", "Bicarbonato."]
+      },
+      {
+        q: "¿Cuál de estas complicaciones NO corresponde al tratamiento de la Cetoacidosis Diabética?",
+        opts: ["✓ Acidosis Láctica.", "Sobrecarga hídrica.", "Hipoglucemia.", "Hipokalemia."]
+      },
+      {
+        q: "En el Estado Hiperosmolar no Cetósico, ¿cuál de estas alteraciones NO es característico?",
+        opts: ["Ausencia de cuerpos cetónicos.", "Deshidratación severa.",
+               "✓ Dolor abdominal.", "Hiperglucemia."]
+      },
+      {
+        q: "En la glucemia alterada en ayunas, está aumentada:",
+        opts: ["✓ La insulinoresistencia hepática.", "La sensibilidad a la insulina.",
+               "La insulinoresistencia muscular.", "La secreción de insulina."]
+      },
+      {
+        q: "¿Cuál es el efecto del alcohol en un paciente con Diabetes tipo 1?",
+        opts: ["✓ Hipoglucemia.", "Gastroparesia.", "Obesidad.", "Rush cutáneo."]
+      },
+      {
+        q: "El alcohol NO:",
+        opts: ["Incrementa el riesgo de hipoglucemia.", "Agrava la neuropatía diabética.",
+               "Puede agravar la retinopatía.",
+               "✓ Aumenta la percepción de los síntomas de hipoglucemia."]
+      },
+      {
+        q: "¿Cuál de los métodos es preferible para valorar la secreción de insulina (la reserva del páncreas)?",
+        opts: ["Relación proinsulina/insulina.", "✓ Péptido C.",
+               "Insulinemia en ayunas.", "HOMA."]
+      },
+    ]
+  },
+  {
+    id: "t16", num: "16", title: "TRASTORNOS DE LA CONDUCTA ALIMENTARIA",
+    questions: [
+      {
+        q: "¿Cuál de los siguientes parámetros en una paciente con anorexia nerviosa es indicación de internación?",
+        opts: ["✓ Peso < al 65% del ideal.",
+               "No aumento de peso durante un período mayor a 1 mes.",
+               "Presencia de esofagitis por reflujo.", "Más de 3 vómitos diarios."]
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones es característica respecto de los pacientes con Anorexia Nerviosa?",
+        opts: ["✓ Suelen tener personalidad obsesiva y perfeccionista.",
+               "Poseen una identidad personal bien desarrollada.",
+               "El trastorno ocurre 2 a 3 veces más en mujeres que en varones.",
+               "Son habituales los episodios purgativos."]
+      },
+      {
+        q: "Señale la opción correcta (trastornos conducta alimentaria):",
+        opts: ["La anorexia nerviosa es el más prevalente de todos los trastornos de la conducta alimentaria.",
+               "La anorexia nerviosa suele iniciarse luego de los 20 años de edad.",
+               "Un IMC < 17.5, es criterio diagnóstico de anorexia nerviosa.",
+               "✓ La amenorrea inexplicable puede orientar hacia el diagnóstico de anorexia nerviosa."]
+      },
+      {
+        q: "Señale cuál de las siguientes afirmaciones es cierta en relación al éxito del tratamiento en la anorexia nerviosa:",
+        opts: ["✓ Depende de la recuperación y mantenimiento del peso.",
+               "Depende de la continuidad en el tratamiento.",
+               "Depende de la recuperación de la menstruación.", "Depende de la aceptación de la enfermedad."]
+      },
+    ]
+  },
+  {
+    id: "t17", num: "17", title: "OSTEOPOROSIS",
+    questions: [
+      {
+        q: "La osteoporosis no tiene preguntas específicas asignadas en este banco. [Tema sin preguntas en el banco actual]",
+        opts: []
+      }
+    ]
+  },
+  {
+    id: "t18", num: "18", title: "PATOLOGÍA DIGESTIVA",
+    questions: [
+      {
+        q: "En el síndrome de hipersecreción gástrica, ¿cuál de los siguientes enunciados es el verdadero?",
+        opts: ["Indicar mayor valor calórico para favorecer la función motora del estómago.",
+               "Estimular la secreción, facilitar la evacuación, agregado de grasas emulsionadas.",
+               "✓ No estimular la secreción, neutralizar la acidez y facilitar la evacuación.",
+               "Agregar proteínas de alto valor biológico como carnes rojas por su contenido en hierro y cocción seca."]
+      },
+      {
+        q: "En el tratamiento dietoterápico de la constipación:",
+        opts: ["Se aumenta el consumo de productos refinados.", "Se incorporan laxantes estimulantes.",
+               "✓ Se aumenta el consumo de fibra insoluble y líquido.",
+               "Se considera que la dieta no influye en la constipación."]
+      },
+      {
+        q: "En el síndrome de Intestino Irritable:",
+        opts: ["Las alteraciones digestivas sensitivas y motoras se presentan exclusivamente en el colon.",
+               "✓ Los pacientes con síndrome de intestino irritable padecen con frecuencia dismenorrea, dispareunia y dificultades urinarias.",
+               "El 70% de los individuos que lo padecen pueden tener algún trastorno de la personalidad.",
+               "Es más frecuente en mujeres a partir de los 40 años."]
+      },
+      {
+        q: "De acuerdo a los distintos tipos de diarrea según su mecanismo fisiopatológico, ¿cuál es la correcta?",
+        opts: ["La diarrea por alteración de la motilidad intestinal se produce porque el tránsito está disminuido, aumentado o la alternancia de los 2 mecanismos.",
+               "✓ La diarrea secretora no cede con el ayuno y el volumen de las heces es mayor a 1 litro por día.",
+               "La diarrea exudativa o inflamatoria cede con el ayuno.",
+               "La diarrea osmótica se debe a la presencia en la luz intestinal de un agente osmóticamente activo, no cede con el ayuno."]
+      },
+      {
+        q: "La diarrea osmótica se caracteriza fundamentalmente por:",
+        opts: ["pH fecal mayor de 6.", "Heces con sangre y exudado mucopurulento.",
+               "✓ Ceder con el ayuno.", "Un volumen de las heces mayor a 1L/24 hs."]
+      },
+      {
+        q: "En un paciente con reflujo gastroesofágico, le prescibo:",
+        opts: ["Plan alimentario con predominio de fibra insoluble.",
+               "Plan alimentario con aumento de grasas y disminución de Hidratos de Carbono y proteínas.",
+               "✓ Plan alimentario con predominio de fibra soluble.",
+               "No modifico los macronutrientes ni la fibra."]
+      },
+      {
+        q: "Con respecto a la ileostomía:",
+        opts: ["✓ Las pérdidas más significativas que se ocasionan por ese mayor volumen son agua, sodio y en menor medida potasio.",
+               "Es un abocamiento del tubo digestivo que se practica solamente en enfermedad de Crohn y Colitis Ulcerosa.",
+               "La consistencia de la materia fecal puede ser más o menos formada.",
+               "El contenido de una bolsa del paciente con ileostomía es dos a tres veces mayor respecto a la evacuación de un individuo sano."]
+      },
+    ]
+  },
+  {
+    id: "t19", num: "19", title: "SÍNDROME DE MALABSORCIÓN",
+    questions: [
+      {
+        q: "¿Cuál de las siguientes causas puede provocar neuropatía periférica en un individuo con síndrome de malabsorción?",
+        opts: ["Déficit de vitamina A.", "Déficit de calcio.", "✓ Déficit de vitamina B12.", "Déficit de potasio."]
+      },
+      {
+        q: "¿Cómo realiza el diagnóstico de enfermedad celíaca?",
+        opts: ["Dieta de prueba.", "Test de van der Kamer.", "✓ Biopsia.", "Dosaje de anticuerpos antigliadina."]
+      },
+      {
+        q: "La dieta en la enfermedad celíaca en la etapa de diarrea es:",
+        opts: ["Dieta blanda intestinal, sin disacáridos.",
+               "✓ Dieta blanda intestinal sin disacáridos y sin gluten.",
+               "Dieta blanda intestinal, sin gluten.", "Dieta blanda gástrica."]
+      },
+      {
+        q: "En la enfermedad celíaca:",
+        opts: ["✓ Los síntomas extradigestivos son cefaleas, edemas, depresión, esteatosis hepática, abortos a repetición.",
+               "Para compensar los efectos de la malabsorción intestinal es suficiente con suplementar con Calcio y Hierro.",
+               "Los hallazgos histológicos de la biopsia duodenal es atrofia vellositaria, hiperplasia de criptas y disminución de la celularidad de la lámina propia.",
+               "Se requiere biopsia de colon."]
+      },
+      {
+        q: "Paciente de 21 años con diarrea crónica y anemia ferropénica. Se presume enfermedad celíaca. ¿Qué conducta toma mientras espera la biopsia duodenal?",
+        opts: ["✓ Balancear la dieta, pero no sacar el gluten hasta realizar la toma de biopsia duodenal.",
+               "Determinación de anticuerpos para enfermedad celíaca y dieta sin gluten.",
+               "Sacar cuanto antes la harina de trigo.",
+               "Evaluación urgente con nutricionista para indicar dieta sin gluten."]
+      },
+    ]
+  },
+  {
+    id: "t20", num: "20", title: "DIETA BLANDA",
+    questions: [
+      {
+        q: "La dieta blanda gástrica tiene como finalidad:",
+        opts: ["✓ Formación de un quimo ácido apto para el duodeno.", "Retrasar la evacuación gástrica.",
+               "Normalizar la motilidad.", "Mejorar la absorción gástrica."]
+      },
+      {
+        q: "¿Cuál de estas respuestas NO se refiere a la finalidad de Dieta Blanda Gástrica?",
+        opts: ["Formar quimo ácido, de osmolaridad adecuada.",
+               "✓ Aumentar el tiempo y trabajo digestivo.",
+               "Normalizar la secreción gástrica.", "Contribuir a emulsionar las grasas."]
+      },
+      {
+        q: "¿Cuál es el carácter físico más importante a tener en cuenta en la dieta gástrica?",
+        opts: ["✓ Consistencia.", "Volumen.", "Fraccionamiento.", "Residuos."]
+      },
+      {
+        q: "Una dieta blanda intestinal es:",
+        opts: ["Se saca sacarosa y lactosa.",
+               "✓ Se suprimen residuos; sin lactosa y sacarosa.",
+               "Se modifican residuos.", "Cuando tiene mucho líquido."]
+      },
+    ]
+  },
+  {
+    id: "t21", num: "21", title: "PANCREATITIS",
+    questions: [
+      {
+        q: "En la pancreatitis aguda, es conveniente que la dieta se infunda en yeyuno porque:",
+        opts: ["En yeyuno se produce una absorción más amplia de nutrientes.",
+               "Es mucho más fácil que infundirla en el estómago.",
+               "Existe una mejor tolerancia de la sonda por parte del paciente.",
+               "✓ Se evita el estímulo de la secreción biliar y pancreática."]
+      },
+      {
+        q: "En la pancreatitis crónica, la dieta debe cumplir con todas las condiciones, excepto:",
+        opts: ["Ser hipograsa (con ácidos grasos de cadena corta y mediana).", "Fraccionada.",
+               "Ser hipercalórica.", "✓ Poseer bajo contenido de proteínas y glúcidos."]
+      },
+      {
+        q: "¿En qué casos se justifica la prescripción de enzimas pancreáticas?",
+        opts: ["En resecciones pancreáticas.", "Sólo en fibrosis quística y en abscesos pancreáticos.",
+               "En pancreatitis aguda grave.", "✓ En todos los casos de insuficiencia pancreática."]
+      },
+      {
+        q: "¿Cuál es el riesgo clínico para un paciente con un valor de Triglicéridos de 700 mg%?",
+        opts: ["✓ Desarrollar una pancreatitis aguda.", "Desarrollar una colecistitis aguda.",
+               "Desarrollar xantomas tendinosos.", "Evolucionar a un Infarto Agudo de Miocardio."]
+      },
+      {
+        q: "¿Cuáles de las siguientes condiciones corresponden a causas de pancreatitis aguda hipertrigliceridémica?",
+        opts: ["Embarazo, consumo abusivo de alcohol, hiperlipidemia tipo II.",
+               "Sobrepeso, dietas hipergrasas, puerperio.",
+               "✓ Obesidad, consumo abusivo de alcohol, hiperlipidemia tipo IV.",
+               "Menopausia, consumo abusivo de alcohol, uso de antiarrítmicos."]
+      },
+    ]
+  },
+  {
+    id: "t22", num: "22", title: "RESISTENCIA A LA INSULINA Y SÍNDROME METABÓLICO",
+    questions: [
+      {
+        q: "¿Cuál de los siguientes criterios NO es utilizado para el diagnóstico de Síndrome Metabólico según ATP III?",
+        opts: ["Hipertrigliceridemia ≥ 150 mg/dl.",
+               "✓ Microalbuminuria ≥ 30 mg/24 horas.",
+               "HDL < 40 mg/dl para el hombre y de 50 mg/dl para la mujer.",
+               "Obesidad abdominal."]
+      },
+      {
+        q: "¿Cuáles de las siguientes alteraciones no forma parte de los criterios diagnósticos de síndrome metabólico?",
+        opts: ["Aumento de la circunferencia de cintura.", "Cifras elevadas de tensión arterial.",
+               "✓ Aumento de los niveles de colesterol LDL.", "Aumento de los niveles de triglicéridos."]
+      },
+      {
+        q: "De las siguientes medidas terapéuticas, ¿cuáles son consideradas las principales para la prevención y tratamiento del Síndrome Metabólico?",
+        opts: ["Indicación de IECA y Orlistat.", "Uso de tiazolidinedionas e incretinas.",
+               "✓ Cambios del estilo de vida: plan de alimentación y actividad física.",
+               "Uso de metformina y fibratos."]
+      },
+      {
+        q: "¿Cuáles son los principales riesgos que presenta un paciente con síndrome metabólico?",
+        opts: ["Desarrollar cáncer de colon y mamas.",
+               "✓ Presentar enfermedad cardiovascular y desarrollar diabetes.",
+               "Presentar dislipemia e hipertensión arterial.",
+               "Desarrollar insuficiencia renal crónica y obesidad central."]
+      },
+      {
+        q: "¿Cuál de las siguientes situaciones inmunológicas caracteriza al Síndrome Metabólico?",
+        opts: ["✓ Aumento en la producción de citoquinas proinflamatorias.",
+               "Autoinmunidad contra la célula beta pancreática.",
+               "Deterioro en la memoria inmunológica.", "Deficiente actividad de neutrófilos."]
+      },
+      {
+        q: "¿Cuál de las siguientes características clínicas no corresponde al diagnóstico de Síndrome Metabólico?",
+        opts: ["Hiperglucemia.", "Tratamiento de una hipertrigliceridemia.", "Diagnóstico de Hipertensión Arterial.",
+               "✓ Índice de Masa Corporal calculado en 32 Kg/m2."]
+      },
+      {
+        q: "El Síndrome Metabólico es considerado una situación clínica de riesgo cardiovascular, ¿Cuál de los siguientes parámetros NO es considerado para su diagnóstico?",
+        opts: ["Glucemia.", "HDL colesterol.", "Triglicéridos.", "✓ LDL colesterol."]
+      },
+      {
+        q: "¿Cuál de los siguientes métodos es preferible para evaluar la resistencia a la insulina?",
+        opts: ["Péptido C post glucagon.", "Péptido C.", "Insulinemia en ayunas.", "✓ HOMA."]
+      },
+      {
+        q: "¿En qué acciones periféricas de la insulina NO se verifica insulinorresistencia en el Síndrome Metabólico?",
+        opts: ["Acción antilipolítica de la insulina.", "Estimulación de los transportadores de glucosa.",
+               "✓ Acción mitogénica de la insulina.", "Síntesis de glucógeno."]
+      },
+      {
+        q: "En un examen antropométrico: circunferencia de cintura 95, triglicéridos 186, HDL 38, uricemia 7,1, LDL 103, TSH 4,9, glucemia 113. ¿Qué sospecha?",
+        opts: ["Dislipemia tipo IV.", "Hipertiroidismo.", "Dislipemia tipo IIa.", "✓ Síndrome metabólico."]
+      },
+      {
+        q: "Paciente de 42 años, IMC 48, triglicéridos 550 mg/dl, LDL no dosable. Señale la opción correcta con respecto al tratamiento:",
+        opts: ["Indicaría estatina por reducir el riesgo de enfermedad cardiovascular.",
+               "Indicaría fibrato y ezetimibe para realizar inhibición dual.",
+               "✓ Indicaría fibrato para evitar la pancreatitis aguda.",
+               "Plan alimentario y repetiría nuevo perfil lipídico en 3 meses."]
+      },
+    ]
+  },
+  {
+    id: "t23", num: "23", title: "HIPERTENSIÓN ARTERIAL",
+    questions: [
+      {
+        q: "En la dieta de un paciente hipertenso, ¿cuál de estos alimentos prohíbe?",
+        opts: ["✓ Fiambres.", "Legumbres - cereales.", "Frutos secos.", "Salmón."]
+      },
+      {
+        q: "De estos cambios Higiénicos-Dietéticos en la HTA indique el que NO es correcto:",
+        opts: ["Dieta hiposódica.", "Descenso de peso.", "Evitar las grasas saturadas y aumentar la fibra.",
+               "✓ Disminuir a la mitad el hábito de fumar."]
+      },
+      {
+        q: "¿Qué es la dieta D.A.S.H.?",
+        opts: ["Dieta aconsejada en la prevención del ACV y trastornos neurológicos crónicos.",
+               "✓ Dieta fundamentalmente recomendada como base en el tratamiento de la hipertensión arterial.",
+               "Consejos dietéticos para ser implementados en las 2 primeras etapas de la I.R.C.",
+               "Dieta empleada fundamentalmente en la Obesidad grado I según I.M.C."]
+      },
+      {
+        q: "El objetivo de presión arterial en un paciente, solo hipertenso con diabetes, es:",
+        opts: ["Presión arterial < 120/80 mm Hg.", "✓ Presión arterial < 130/80 mm Hg.",
+               "Presión arterial < 135/80 mm Hg.", "Presión arterial < 140/90 mm Hg."]
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones es correcta respecto al tratamiento de la HTA y diabetes?",
+        opts: ["La disminución de la presión arterial en un paciente diabético debe ser lenta y progresiva.",
+               "Las tiazidas son fármacos de elección y deben ser usadas en dosis de 50 mg.",
+               "✓ La combinación del bloqueo del sistema renina-angiotensina con calcio antagonistas es la mejor elección para el tratamiento de la hipertensión arterial y diabetes.",
+               "La monoterapia antihipertensiva es la regla en el tratamiento para el paciente con diabetes."]
+      },
+      {
+        q: "¿Qué tratamiento indica ante un paciente obeso, hipertenso y con proteinuria de 1 g en 24 horas?",
+        opts: ["✓ Dieta hipocalórica, hiposódica moderada y IECA.",
+               "Dieta hipercalórica, normosódica y diurético de asa.",
+               "Dieta normocalórica, hiposódica estricta y betabloqueantes.",
+               "Dieta cetogénica, hiposódica leve y bloqueantes del calcio."]
+      },
+    ]
+  },
+  {
+    id: "t24", num: "24", title: "INSUFICIENCIA RENAL",
+    questions: [
+      {
+        q: "¿Cuál de las siguientes alteraciones NO se presenta en el último estadío de la Enfermedad renal crónica?",
+        opts: ["Proteinuria persistente.", "Hipertensión arterial.",
+               "✓ Aumento del tamaño de los riñones.", "Creatinina plasmática > 2 mg/dl."]
+      },
+      {
+        q: "¿Cuáles son los nutrientes que se deben controlar en un paciente con Insuficiencia Renal Crónica en estadio 4-5?",
+        opts: ["Proteínas, calcio, magnesio y agua.",
+               "✓ Proteínas, fósforo, potasio, calcio y agua.",
+               "Proteínas, fósforo y potasio.", "Hidratos de carbono, grasas y calcio."]
+      },
+      {
+        q: "¿Cuál es la principal causa de Enfermedad Renal Crónica?",
+        opts: ["Glomerulopatías primarias.", "Idiopáticas.", "Poliquistosis renal.",
+               "✓ Enfermedad renal por diabetes."]
+      },
+      {
+        q: "En un paciente con diabetes tipo 1 de 20 años de evolución con IRC y clearance de creatinina de 30 ml/min, ¿qué cuota de proteínas aconseja?",
+        opts: ["✓ 0.7 a 0.8 g/kg de peso.", "1 a 1.2 g/kg de peso.",
+               "1.2 a 1.5 g/kg de peso.", "1.5 a 1.8 g/kg de peso."]
+      },
+      {
+        q: "En un Diabético tipo 2 con nefropatía avanzada y descenso de la función renal, ¿cuándo aconseja que el paciente Diabético entre en Diálisis?",
+        opts: ["✓ Se aconseja que entre en Diálisis con un clearance de 15 ml/min y antes que el no Diabético, dado el carácter progresivo e irreversible de I.R.C.",
+               "Con un clearance de 35 ml/min con HbA1C mayor a 9%.",
+               "Debe entrar en Diálisis igual que el no Diabético.",
+               "Cuando el clearance de creatinina desciende de 60 ml/min."]
+      },
+      {
+        q: "En un paciente con I.R.C, en la 3ra etapa (F.G: entre 30 y 59 ml/min) sin poliuria y con HTA, ¿cuántos gr de ClNa administra?",
+        opts: ["4 a 5 gr de cloruro de sodio.", "✓ 2 a 3 gr de cloruro de sodio.",
+               "6 a 7 gr de cloruro de sodio.", "5 a 6 gr de cloruro de sodio."]
+      },
+    ]
+  },
+  {
+    id: "t25", num: "25", title: "ESTRATEGIAS DIETOTERÁPICAS NO CONVENCIONALES Y VEGETARIANISMO",
+    questions: [
+      {
+        q: "¿Cuál es la carencia más común en los vegetarianos estrictos?",
+        opts: ["Vitamina C.", "Vitamina K.", "✓ Vitamina B12.", "Ácido fólico."]
+      },
+      {
+        q: "¿Que solicitaría especialmente en un pedido de laboratorio de una persona vegana?",
+        opts: ["Hemograma completo.", "Proteinograma electroforético.",
+               "✓ Dosaje de vitamina B12 y homocisteína.", "Glucemia y albuminemia."]
+      },
+    ]
+  },
+  // Extra topics covered by remaining questions not fitting neatly above
+  {
+    id: "t_insulin", num: "—", title: "INSULINAS Y TRATAMIENTO DE LA DIABETES",
+    questions: [
+      {
+        q: "La insulina de acción rápida, también conocida como prandial, se aplica:",
+        opts: ["Sólo en pacientes con Diabetes Tipo 1.",
+               "Cuando el paciente presenta hiperglucemia en cualquier momento.",
+               "✓ Antes de las comidas.", "Después de cada comida."]
+      },
+      {
+        q: "Con respecto a la insulina glargina:",
+        opts: ["Tiene una vida media corta.", "✓ Tiene una acción de 24 hs.",
+               "Presenta un pico de acción a las 2 hs de aplicada.", "Es una insulina de acción ultrarápida."]
+      },
+      {
+        q: "Respecto a las insulinas:",
+        opts: ["✓ Se absorben más rápido cuando se aplican en el abdomen.",
+               "Al congelarse no se desnaturalizan.",
+               "La absorción no varía con el sitio de aplicación.", "No producen alergia local."]
+      },
+      {
+        q: "¿Cuál es la droga que se utiliza en el primer escalón de tratamiento de la Diabetes tipo 2?",
+        opts: ["Sulfonilurea.", "IDPP4.", "ISGLT2.", "✓ Metformina."]
+      },
+      {
+        q: "Entre las siguientes drogas utilizadas para el tratamiento de la diabetes tipo 2, hay una que favorece el descenso de peso:",
+        opts: ["IDPP4.", "Metformina.", "✓ ISGLT2.", "Sulfonilureas."]
+      },
+      {
+        q: "¿Cuál de las siguientes drogas no insulínicas favorece el descenso de peso?",
+        opts: ["✓ Inhibidores de SGLT2.", "Metformina.", "Glitazonas.", "Sulfonilureas."]
+      },
+      {
+        q: "Señale la opción correcta con respecto al inicio de tratamiento insulínico en un paciente con diabetes tipo 2 no descompensado:",
+        opts: ["Con esquema individualizado, pero donde se suspenda siempre la metformina al empezar con insulina.",
+               "Con una combinación de insulina NPH más insulina regular, en la misma jeringa, en el pre desayuno y en la pre cena.",
+               "Con 2 ó 3 dosis de premezcla de análogos preprandiales.",
+               "✓ Con una dosis única de insulina de acción intermedia o un análogo de acción lenta."]
+      },
+      {
+        q: "Un paciente con diagnóstico reciente de diabetes 1 que no requirió internación, tiene indicación de:",
+        opts: ["Iniciar su tratamiento con una sola dosis de insulina de acción intermedia o una dosis de un análogo de acción prolongada y que agregue insulina de acción prandial solo una vez por día.",
+               "Combinar un análogo GLP-1 a su tratamiento basal-bolo para evitar el aumento excesivo de peso.",
+               "✓ Iniciar su tratamiento con dos dosis de insulina de acción intermedia o una dosis de un análogo de acción prolongada y que agregue insulina de acción prandial según glucosa capilar e incorporando conocimientos para el esquema basal-bolo.",
+               "Colocarse una bomba de perfusión continua de insulina para conseguir el mejor control glucémico."]
+      },
+      {
+        q: "El uso de insulina sola o asociada a agentes orales en el diagnóstico de la DM2 debe indicarse si:",
+        opts: ["Si el paciente tiene insuficiencia renal leve.",
+               "✓ La HbA1c del paciente es mayor a 9% y presenta síntomas.",
+               "Si el paciente tiene polineuropatía.", "La HbA1c del paciente es mayor a 8%."]
+      },
+      {
+        q: "¿Cuál es el efecto adverso más frecuente de la pioglitazona?",
+        opts: ["Intolerancia digestiva.", "Hipoglucemia.", "Nefrotoxicidad.", "✓ Retención hidrosalina."]
+      },
+      {
+        q: "¿Cuál es el efecto adverso que más frecuentemente se presenta en pacientes con diabetes tipo 2 tratados con Pioglitazona?",
+        opts: ["Deshidratación.", "Náuseas y vómitos.", "✓ Aumento de peso.", "Fracturas óseas."]
+      },
+      {
+        q: "¿Cuál de los siguientes fármacos utilizados para el tratamiento de la diabetes tipo 2 no produce hipoglucemia?",
+        opts: ["✓ Dapaglifozina.", "Repaglinida.", "Glibenclamida.", "Gliclazida."]
+      },
+      {
+        q: "¿Cuál es el hipoglucemiante ideal para ser utilizado en diabéticos sometidos a cirugía mayor?",
+        opts: ["Metformina.", "✓ Insulina.", "Sulfonilureas.", "Mezclas de sulfonilureas y biguanidas."]
+      },
+      {
+        q: "¿En cuál de las siguientes patologías está contraindicado el uso de sulfonilureas?",
+        opts: ["✓ Paciente de 30 años que va a ser sometido a una intervención quirúrgica.",
+               "Paciente diabético tipo 2 con hiperglucemias postprandiales.",
+               "Paciente con diabetes tipo 2 descontrolada.",
+               "Paciente de 50 años delgado, con debut de su diabetes hace un mes."]
+      },
+      {
+        q: "¿Cuál es la secuencia de la mayor a la menor potencia secretagoga entre las siguientes sulfonilureas?",
+        opts: ["Glipizida, Glibenclamida, Glimepirida, Glicazida.",
+               "Glimepirida, Glicazida, Glipizida, Glibenclamida.",
+               "Glicazida, Glibenclamida, Glipizida, Glimepirida.",
+               "✓ Glibenclamida, Glimepirida, Glicazida, Glipizida."]
+      },
+      {
+        q: "Los comprimidos hipoglucemiantes orales están recomendados en:",
+        opts: ["✓ Diabéticos adultos estables.", "Diabéticos que serán operados.",
+               "Embarazadas con diabetes estable.", "Diabéticos con complicaciones agudas."]
+      },
+      {
+        q: "¿Cuál de estas drogas indica ante un paciente con diagnóstico de DM tipo 2 e intolerancia a metformina?",
+        opts: ["✓ Cualquiera de las drogas disponibles de acuerdo a la presentación clínica de la enfermedad.",
+               "Pioglitazona por ser una droga que disminuye la resistencia a la insulina.",
+               "Sitagliptina porque no produce hipoglucemia.",
+               "Insulina, sin tener en cuenta el nivel glucémico."]
+      },
+      {
+        q: "Los análogos de insulina tanto de acción prolongada como de acción prandial, se caracterizan por:",
+        opts: ["✓ Haber disminuido la tasa de hipoglucemias con especial relevancia en la calidad de vida de los pacientes con diabetes 1.",
+               "No haber ninguno autorizado para mujeres con diabetes que se embarazan.",
+               "Haber quitado las hipoglucemias en los pacientes con diabetes 1 y 2.",
+               "Ser levemente más costosos que las insulinas humanas."]
+      },
+      {
+        q: "Los análogos lentos de insulina han demostrado disminuir, con respecto a la insulina NPH:",
+        opts: ["La hiperglucemia en ayunas.", "La hipoglucemia postprandial.",
+               "✓ La hipoglucemia de la madrugada.", "La hemoglobina glicosilada."]
+      },
+      {
+        q: "¿Qué tipo de insulina aplicada por vía subcutánea comienza a actuar a los 30 minutos, tiene su pico máximo a las 2 horas y finaliza su acción a las 6 horas?",
+        opts: ["Levemir.", "✓ Corriente o cristalina.", "NPH.", "Glargina."]
+      },
+      {
+        q: "Marque la opción correcta:",
+        opts: ["La insulina aspártica puede darse por vía endovenosa.",
+               "✓ La insulina NPH es de acción intermedia.",
+               "Los análogos deben evitarse en los niños.",
+               "Las insulinas ultrarrápidas tienen una duración de 8 horas."]
+      },
+      {
+        q: "¿Cuál de los siguientes criterios NO es de buen control metabólico en pacientes con diabetes?",
+        opts: ["✓ HbA1c < 8%.", "Glucemia pre prandial 90-130 mg/dl.",
+               "Glucemia postprandial < 180 mg/dl.", "Tensión arterial < 130/80 mmHg."]
+      },
+      {
+        q: "¿Cuál es el objetivo metabólico para un paciente diabético?",
+        opts: ["Glucemias de ayuno 90-130 mg/dl, Postprandial < 200 mg/dl y HbA1c < 7.5%.",
+               "Glucemias de ayuno 80-150 mg/dl, Postprandial < 180 mg/dl y HbA1c < 7%.",
+               "Glucemia de ayuno 70 mg/dl, Posprandial < 140 mg/dl y HbA1c < 6%.",
+               "✓ Glucemias de ayuno 80-120 mg/dl, Postprandial < 160 mg/dl y HbA1c < 7%."]
+      },
+      {
+        q: "En una persona con diabetes que recibe NPH antes de la cena (20 horas) y presenta hiperglucemia antes del desayuno. ¿Cuál puede ser la causa?",
+        opts: ["Que se aplique una dosis excesiva de insulina.",
+               "Debe cambiar el tipo de insulina que utiliza.",
+               "✓ Que se aplique una dosis insuficiente de insulina.",
+               "Que la aplicación de la insulina sea muy temprana."]
+      },
+      {
+        q: "¿Qué modificación recomendaría en el tratamiento de un paciente con diabetes tratado con insulina corriente antes de desayuno y almuerzo, con NPH antes del desayuno y de la cena, si presentase hipoglucemias repetidas a las 7 horas AM?",
+        opts: ["✓ Disminuir la dosis de insulina NPH antes de la cena.",
+               "Disminuir la dosis de insulina cristalina antes del desayuno.",
+               "Disminuir la dosis de insulina cristalina antes de la cena.",
+               "Aumentar la ingesta de calorías en el desayuno y la cena."]
+      },
+      {
+        q: "¿Cuál es la condición clínica que privilegia la indicación de iSGLT2 en un paciente con diabetes tipo 2?",
+        opts: ["Hipertensión Arterial.", "Infarto agudo de miocardio.",
+               "✓ Insuficiencia cardíaca.", "Accidente cerebrovascular."]
+      },
+      {
+        q: "¿Cuál de los siguientes combinaciones de drogas no insulínicas NO puede ser utilizada en el tratamiento de la Diabetes tipo 2?",
+        opts: ["Análogo Receptor GLP1+Sulfonilurea+iSGLT2.",
+               "Metformina+Tiazolidinedionas+iSGLT2.",
+               "✓ Metformina+Análogo Receptor de GLP1+iDPP4.",
+               "Metformina+Sulfonilureas+iDPP4."]
+      },
+      {
+        q: "¿Cuál es uno de los eventos adversos que más frecuentemente se presenta en un paciente diabético tratado con tiazolidinedionas?",
+        opts: ["Pancreatitis.", "Diarrea.", "✓ Retención de agua y sodio a nivel renal.", "Hipoglucemia."]
+      },
+      {
+        q: "El evento adverso más frecuente de la metformina es:",
+        opts: ["Alergia.", "Hepatotoxicidad.", "✓ Diarrea.", "Meteorismo."]
+      },
+      {
+        q: "¿Cuál de estos enunciados corresponde a la acción de la Metformina?",
+        opts: ["Bloquear la Glucogenolisis.", "✓ Inhibir la Gluconeogénesis.",
+               "Inhibir la absorción intestinal de glucosa.", "Inhibir la secreción de Glucagon."]
+      },
+      {
+        q: "En las personas con diabetes tipo 2 (señale la INCORRECTA):",
+        opts: ["Es conveniente comenzar el tratamiento con sensibilizantes.",
+               "El tratamiento farmacológico con monoterapia no suele ser efectivo a largo plazo.",
+               "✓ Se debería comenzar el tratamiento farmacológico con secretagogos en la mayoría de los casos.",
+               "La resistencia a la insulina está presente en un 80% de los casos."]
+      },
+      {
+        q: "Si un paciente con diabetes mellitus es portador de una talasemia: ¿qué método de laboratorio se aconseja?",
+        opts: ["Glucemias reiteradas.", "Control de la glucosuria.",
+               "Control de la cetonuria.", "✓ Valor de la fructosamina en sangre."]
+      },
+      {
+        q: "¿Cuál de las siguientes prescripciones es la más adecuada para un paciente con diabetes y sobrepeso?",
+        opts: ["Hipocalórico con 45% de HC con predominio de disacáridos, 20% proteínas y 30% grasas (10% sat, 13% polins, 10% monoins).",
+               "Hipercalórico con 55% de HC con predominio de polisacáridos, 15% proteínas y 30% grasas.",
+               "✓ Hipocalórico con 50% de HC con predominio de polisacáridos, 20% proteínas y 30% grasas (7% sat, 10% polins, 13% monoins).",
+               "Normocalórico con 50% de HC con predominio de monosacáridos, 20% proteínas y 30% grasas."]
+      },
+      {
+        q: "¿Cuál es el primer paso a seguir frente a una persona con diabetes, con hipertrigliceridemia?",
+        opts: ["Darle dieta paso 2.", "Indicarle actividad física.", "Medicarlo con hipolipemiantes.",
+               "✓ Mejorar el control metabólico de la glucemia."]
+      },
+      {
+        q: "Un paciente con diagnóstico de diabetes 2 que cursa una neumonía que requiere internación, debe:",
+        opts: ["Continuar con su esquema de agentes orales y agregar insulina regular solo antes de desayuno y cena.",
+               "Mantener la metformina e incorporar una dosis de NPH bedtime.",
+               "Realizar controles de glucosa capilar y si supera los 120 mg incorporar insulina análoga de acción prolongada.",
+               "✓ Suspender los agentes orales y recibir dosis de insulina basal y los agregados de acción prandial que sean necesarios."]
+      },
+      {
+        q: "¿Cuáles de los siguientes criterios diagnósticos de diabetes gestacional según ALAD-SAD?",
+        opts: ["Glucemia a los 120 min post carga ≥ 153 mg/dl.",
+               "Glucemia a los 120 min post carga ≥ 120 mg/dl.",
+               "2 valores de glucemia en ayunas ≥ 92 mg/dl.",
+               "✓ 2 valores de glucemia en ayunas ≥ 100 mg/dl."]
+      },
+      {
+        q: "La diabetes gestacional es clasificada como:",
+        opts: ["Una forma de Diabetes Tipo 2.", "Una forma de Diabetes pregestacional.",
+               "Una forma de Diabetes Tipo 1.", "✓ Una forma independiente de presentación."]
+      },
+      {
+        q: "El diagnóstico de diabetes mellitus gestacional se hace ante:",
+        opts: ["Una glucemia de 140 mg/dl o más a los 120 minutos de una PTOG con 100 g.",
+               "Una glucemia de 200 mg/dl o más a los 120 minutos de una PTOG con 75 g.",
+               "✓ Dos valores de glucemia en ayunas iguales o superiores a 100 mg/dl.",
+               "Dos valores de glucemia en ayunas iguales o superiores a 140 mg/dl."]
+      },
+      {
+        q: "El diagnóstico de Diabetes Gestacional se establece con:",
+        opts: ["Dos glucemias en ayunas igual o mayor a 105 mg%.",
+               "Dos glucemias en ayunas igual o mayor a 126 mg%.",
+               "✓ Dos glucemias en ayunas igual o mayor a 100 mg%.",
+               "Una glucemia en ayunas mayor a 140 mg%."]
+      },
+      {
+        q: "¿Cuándo debe iniciarse el screening para nefropatía por diabetes en un paciente con Diabetes Tipo 1?",
+        opts: ["A los 2 años del diagnóstico.",
+               "A los 10 a 15 años del diagnóstico.",
+               "Al momento del diagnóstico.",
+               "✓ A los 5 años del diagnóstico."]
+      },
+      {
+        q: "En el comienzo de la DM en un niño de 4 años puede encontrarse con cierta frecuencia:",
+        opts: ["Crisis de hipoglucemia.", "✓ Enuresis secundaria.",
+               "Hepatomegalia.", "Ganancia de peso en las últimas semanas."]
+      },
+      {
+        q: "Ante un paciente de 32 años, con diabetes de reciente comienzo, con diagnóstico por los síntomas cardinales, con marcada astenia, IMC de 18.5 kg/m2, usted indica:",
+        opts: ["Solo dieta.", "✓ Insulina.", "Metformina.", "Secretagogos de insulina."]
+      },
+      {
+        q: "¿Qué droga indica ante un paciente con diabetes tipo 2 con niveles de LDLc de 180 mg% y triglicéridos de 350 mg%?",
+        opts: ["✓ Inicia tratamiento con estatinas.",
+               "Inicia tratamiento dietético y evalúa respuesta en tres meses.",
+               "Inicia tratamiento con fenofibratos.",
+               "Primero verifica control glucémico con dosaje de Hemoglobina glicosilada para definir conducta."]
+      },
+      {
+        q: "Ante un paciente con niveles de LDLc de 180 mg% y triglicéridos de 750 mg%, ¿qué conducta terapéutica adopta?",
+        opts: ["Inicia tratamiento con Ezetimibe.",
+               "Inicia tratamiento dietético y evalúa respuesta en tres meses.",
+               "✓ Inicia tratamiento con fenofibratos.", "Inicia tratamiento con estatinas."]
+      },
+      {
+        q: "¿Cuáles son los fármacos de primera elección en un paciente que presenta triglicéridos superiores a 500 mg?",
+        opts: ["Ácido nicotínico.", "✓ Fibratos.", "Ezetimibe.", "Estatinas."]
+      },
+      {
+        q: "¿Cuál de las siguientes drogas no insulínicas deben indicarse al diagnóstico de diabetes mellitus tipo 2?",
+        opts: ["Metformina, aunque no se tolere.", "Secretagogos.", "Cualquiera de ellas.",
+               "✓ En primer lugar, metformina."]
+      },
+      {
+        q: "Los glucocorticoides en relación con la insulina producen:",
+        opts: ["Aumentan la sensibilidad a la insulina.", "Inhiben la producción hepática de glucosa.",
+               "✓ Aumentan la producción hepática de glucosa.", "Aumentan la secreción de somatotrofina."]
+      },
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+// FILTER OUT EMPTY TOPICS
+// ═══════════════════════════════════════════════════════════════
+const filteredTopics = TOPICS.map(t => ({
+  ...t,
+  questions: t.questions.filter(q => q.opts && q.opts.length > 0)
+})).filter(t => t.questions.length > 0);
+
+// ═══════════════════════════════════════════════════════════════
+// BUILD UI
+// ═══════════════════════════════════════════════════════════════
+function buildSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = filteredTopics.map(t =>
+    `<a class="nav-item" href="#${t.id}" onclick="openTopic('${t.id}')">
+      <span class="topic-name">${t.num !== '—' ? t.num + '. ' : ''}${t.title}</span>
+      <span class="nav-badge">${t.questions.length}</span>
+    </a>`
+  ).join('');
+}
+
+function buildIndex() {
+  const grid = document.getElementById('index-grid');
+  grid.innerHTML = filteredTopics.map(t =>
+    `<a class="index-link" href="#${t.id}" onclick="openTopic('${t.id}')">
+      <span class="idx-num">${t.num !== '—' ? t.num : '·'}</span>
+      <span>${t.title}</span>
+      <span class="idx-count">${t.questions.length}</span>
+    </a>`
+  ).join('');
+}
+
+function buildSections() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = filteredTopics.map(t => {
+    const qs = t.questions.map((q, i) => {
+      const opts = q.opts.map(o => {
+        const isCorrect = o.startsWith('✓');
+        const text = isCorrect ? o.slice(2) : o;
+        return `<div class="q-option${isCorrect ? ' correct' : ''}">${isCorrect ? '✓ ' : ''}${escHtml(text)}</div>`;
+      }).join('');
+      return `<div class="question" data-text="${escAttr(q.q + ' ' + q.opts.join(' '))}">
+        <div class="q-head">
+          <span class="q-num">${i + 1}.</span>
+          <span class="q-text">${escHtml(q.q)}</span>
+        </div>
+        <div class="q-options">${opts}</div>
+      </div>`;
+    }).join('');
+
+    return `<section class="topic-section" id="${t.id}">
+      <div class="topic-header" onclick="toggleTopic('${t.id}')">
+        <span class="topic-num">${t.num !== '—' ? t.num : '·'}</span>
+        <span class="topic-title">${t.title}</span>
+        <span class="topic-count">${t.questions.length} preguntas</span>
+        <span class="topic-toggle">▼</span>
+      </div>
+      <div class="topic-body">${qs}</div>
+    </section>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;').toLowerCase();
+}
+
+function toggleTopic(id) {
+  const sec = document.getElementById(id);
+  if (sec) sec.classList.toggle('open');
+}
+
+function openTopic(id) {
+  const sec = document.getElementById(id);
+  if (sec && !sec.classList.contains('open')) sec.classList.add('open');
+}
+
+function expandAll() {
+  document.querySelectorAll('.topic-section').forEach(s => s.classList.add('open'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.topic-section').forEach(s => s.classList.remove('open'));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════════
+function doSearch(val) {
+  const term = val.trim().toLowerCase();
+  const countEl = document.getElementById('search-results-count');
+  const noRes = document.getElementById('no-results');
+
+  if (!term) {
+    document.querySelectorAll('.question').forEach(q => q.classList.remove('hidden-q'));
+    document.querySelectorAll('.topic-section').forEach(s => s.style.display = '');
+    countEl.textContent = '';
+    noRes.style.display = 'none';
+    // restore original text
+    document.querySelectorAll('.q-text, .q-option').forEach(el => {
+      if (el._orig) { el.innerHTML = el._orig; delete el._orig; }
+    });
+    return;
+  }
+
+  let total = 0;
+
+  // highlight helper
+  function highlight(text, term) {
+    const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+    return text.replace(re, '<mark>$1</mark>');
+  }
+
+  document.querySelectorAll('.topic-section').forEach(sec => {
+    let secMatches = 0;
+    sec.querySelectorAll('.question').forEach(q => {
+      const data = q.getAttribute('data-text') || '';
+      if (data.includes(term)) {
+        q.classList.remove('hidden-q');
+        secMatches++;
+        total++;
+        // highlight
+        q.querySelectorAll('.q-text, .q-option').forEach(el => {
+          if (!el._orig) el._orig = el.innerHTML;
+          el.innerHTML = highlight(el._orig, term);
+        });
+      } else {
+        q.classList.add('hidden-q');
+        q.querySelectorAll('.q-text, .q-option').forEach(el => {
+          if (el._orig) { el.innerHTML = el._orig; delete el._orig; }
+        });
+      }
+    });
+    if (secMatches > 0) {
+      sec.style.display = '';
+      sec.classList.add('open');
+    } else {
+      sec.style.display = 'none';
+    }
+  });
+
+  countEl.textContent = total > 0 ? `${total} resultado${total !== 1 ? 's' : ''}` : '';
+  noRes.style.display = total === 0 ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SCROLL TO TOP BUTTON
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('btn-top');
+  if (window.scrollY > 300) btn.classList.add('visible');
+  else btn.classList.remove('visible');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+buildSidebar();
+buildIndex();
+buildSections();
+</script>
+</body>
+</html>
